@@ -31,7 +31,8 @@ def es_miembro(id_grupo: int, id_alumno: int) -> bool:
 
 
 def alumnos_de(id_grupo: int) -> list[dict]:
-    r = (get_db().table("grupo_alumno").select("usuarios(id_usuario, nombre, correo, activo)")
+    r = (get_db().table("grupo_alumno").select(
+        "usuarios!grupo_alumno_id_alumno_fkey(id_usuario, nombre, correo, activo)")
          .eq("id_grupo", id_grupo).execute().data)
     return sorted([x["usuarios"] for x in r if x.get("usuarios")], key=lambda u: u["nombre"].lower())
 

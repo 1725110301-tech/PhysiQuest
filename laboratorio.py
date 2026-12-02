@@ -25,6 +25,9 @@ logging.basicConfig(
     ],
 )
 logger = logging.getLogger(__name__)
+# HTTPX registra las URLs completas en INFO; algunas consultas llevan el JWT en la URL.
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
 
 _cliente: Client | None = None
 

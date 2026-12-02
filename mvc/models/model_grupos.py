@@ -45,7 +45,7 @@ def crear(id_docente: int, nombre: str) -> tuple[str, dict | None]:
 
 
 def obtener(id_grupo: int) -> dict | None:
-    r = (get_db().table("grupos").select("*, usuarios(nombre)")
+    r = (get_db().table("grupos").select("*, usuarios!grupos_id_docente_fkey(nombre)")
          .eq("id_grupo", id_grupo).limit(1).execute())
     return r.data[0] if r.data else None
 
@@ -60,11 +60,12 @@ def listar_docente(id_docente: int) -> list[dict]:
 
 
 def listar_todos() -> list[dict]:
-    return get_db().table("grupos").select("*, usuarios(nombre)").order("nombre").execute().data
+    return get_db().table("grupos").select("*, usuarios!grupos_id_docente_fkey(nombre)").order("nombre").execute().data
 
 
 def listar_alumno(id_alumno: int) -> list[dict]:
-    r = (get_db().table("grupo_alumno").select("grupos(id_grupo, nombre, codigo, usuarios(nombre))")
+    r = (get_db().table("grupo_alumno").select(
+        "grupos!grupo_alumno_id_grupo_fkey(id_grupo, nombre, codigo, usuarios!grupos_id_docente_fkey(nombre))")
          .eq("id_alumno", id_alumno).execute().data)
     return [x["grupos"] for x in r if x.get("grupos")]
 
