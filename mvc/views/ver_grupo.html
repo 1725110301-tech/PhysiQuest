@@ -38,7 +38,7 @@ $ hg = firmar('grupo', g['id_grupo'])
               <span class="admin-state-tag state-on"><i></i>Activa</span>
             $else:
               <span class="admin-state-tag state-off"><i></i>$(estado_asignacion(a))</span>
-          </td><td class="admin-action-column"><a class="admin-button admin-button-small admin-button-light" href="/leaderboard/$ha">Ver ranking</a>
+          </td><td class="admin-action-column"><a class="admin-button admin-button-small admin-button-light" href="/simulacion/$ha">Probar</a> <a class="admin-button admin-button-small admin-button-light" href="/leaderboard/$ha">Ver ranking</a>
             $if u['rol'] == 'docente':
               $if estado_asignacion(a) == 'Pendiente':
                 <form method="post" action="/asignaciones/activar/$ha" class="admin-inline-form">$:campo_csrf()<button class="admin-button admin-button-small admin-button-primary" type="submit">Activar</button></form>

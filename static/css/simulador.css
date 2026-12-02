@@ -22,3 +22,27 @@
 .resultado .xp{font-size:1.5rem;font-weight:700;color:var(--verde)}
 .srv.ok{color:#0b5c2e}.srv.error{color:var(--rojo)}
 @media (max-width:768px){.lab{grid-template-columns:1fr}}
+.sim-page{display:grid;gap:16px;padding-bottom:24px}
+.sim-header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 24px;border:1px solid #e2ebf1;border-radius:17px;background:linear-gradient(115deg,#fff,#f4f9fc);box-shadow:0 6px 20px rgba(10,43,70,.045)}
+.sim-eyebrow{color:#16814c;font-size:.61rem;font-weight:700;letter-spacing:.12em}
+.sim-header h1{margin:5px 0;color:#073663;font-size:clamp(1.5rem,3.6vw,2.1rem);letter-spacing:-.04em}
+.sim-header p{margin:0;color:#718396;font-size:.74rem}
+.sim-xp-badge{display:grid;justify-items:center;min-width:70px;padding:9px 12px;border:1px solid #d5eade;border-radius:13px;background:#eef8f1;color:#13834a}
+.sim-xp-badge strong{font-size:1.05rem;line-height:1.2}.sim-xp-badge span{font-size:.56rem;font-weight:600}
+.lab{grid-template-columns:minmax(0,1.65fr) minmax(310px,1fr);gap:14px}
+.lab-lienzo{position:relative;border:1px solid #dce6ed;border-radius:16px;background:#0c2440;box-shadow:0 9px 25px rgba(10,35,59,.1)}
+.lab-canvas-label{position:absolute;z-index:1;top:13px;left:14px;display:flex;align-items:center;gap:7px;padding:6px 9px;border:1px solid rgba(255,255,255,.14);border-radius:99px;background:rgba(6,28,49,.75);color:#cfe3ee;font-size:.52rem;font-weight:700;letter-spacing:.09em}
+.lab-canvas-label i,.sim-live-label span{width:7px;height:7px;border-radius:50%;background:#44d58c;box-shadow:0 0 0 4px rgba(68,213,140,.13)}
+.lab-legend{display:flex;gap:14px;padding:9px 13px;border-top:1px solid rgba(255,255,255,.08);color:#adc0cf;font-size:.56rem}
+.lab-legend span{display:flex;align-items:center;gap:6px}.lab-legend i{width:7px;height:7px;border-radius:50%;background:#13a354}.lab-legend span+span i{background:#f5c74c}
+.lab-panel{padding:18px;border:1px solid #e1e9ef;border-radius:16px;box-shadow:0 6px 22px rgba(16,46,72,.055)}
+.sim-panel-heading h2{margin:3px 0 12px;color:#133f65;font-size:1.02rem}.sim-step{color:#19804b;font-size:.56rem;font-weight:700;letter-spacing:.12em}
+.reto{border:1px solid #d9eaf4;border-left:4px solid #1583a4;border-radius:11px;background:linear-gradient(110deg,#edf7fc,#f5f9fc);color:#31536d;font-size:.7rem;line-height:1.65}
+.control{margin-bottom:13px}.control label{color:#38556e;font-size:.68rem;font-weight:600}.control-campos input[type=number]{width:82px;padding:7px;border-color:#dce5eb;border-radius:9px;color:#264863;font-size:.68rem}.control-campos input[type=range]{accent-color:#07984a}
+.control input:disabled{opacity:.6}.lab-botones{gap:7px;margin:15px 0}.lab-botones .btn{min-height:38px;padding:8px 10px;border-radius:9px;font-size:.66rem}.lab-botones #btn-ejecutar{flex-basis:100%;font-weight:700}.lab-botones #btn-nuevo-reto{background:#eef4f8;color:#285b7d}
+.sim-live-label{display:flex;align-items:center;gap:8px;margin:12px 0 8px;color:#788b9c;font-size:.53rem;font-weight:700;letter-spacing:.09em}
+.telemetria{gap:6px}.telemetria div{border:1px solid #e9eef2;border-radius:9px;background:#f6f8fa;padding:8px 4px;font-size:.58rem}.telemetria strong{margin-top:2px;font-size:.75rem}
+.resultado{margin-top:12px;border-color:#cfe9d8;background:#f4fbf6;color:#436652;font-size:.68rem;line-height:1.6}.resultado .xp{margin:7px 0;color:#078548;font-size:1.45rem}.resultado .xp small{color:#769083;font-size:.62rem}.resultado .xp-rule{color:#758b7b;font-size:.59rem}.resultado .reto-resumen{padding:8px 9px;border-radius:8px;background:#e9f6ee;color:#236a43;font-weight:600}.resultado .srv{margin-top:8px;font-size:.66rem}.resultado .srv.error{padding:7px;border-radius:8px;background:#fff1ef}
+.sim-unavailable{display:flex;gap:13px;padding:18px;border:1px solid #eddfbb;border-radius:14px;background:#fffaf0;color:#816322}.sim-unavailable>span{font-size:1.2rem}.sim-unavailable b{font-size:.78rem}.sim-unavailable p{margin:3px 0 0;font-size:.67rem}
+@media(max-width:768px){.sim-header{align-items:flex-start;padding:17px}.lab{grid-template-columns:1fr}.lab-panel{padding:15px}}
+@media(prefers-reduced-motion:reduce){.sim-page *{scroll-behavior:auto}}

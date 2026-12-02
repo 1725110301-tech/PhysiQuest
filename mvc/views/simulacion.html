@@ -2,29 +2,30 @@ $def with (u, a, clave, hash_asig)
 $var titulo: $a['practicas']['nombre']
 $var extra_head: <link rel="stylesheet" href="/static/css/simulador.css">
 $ demo = u['rol'] != 'alumno'
-<h1>$a['practicas']['nombre']</h1>
-<p class="sub">Grupo: $a['grupos']['nombre'] · Máximo $a['practicas']['puntuacion_maxima'] XP
-$if demo:
-  · <strong>Modo vista previa (no se guarda)</strong>
-</p>
-$if not clave:
-  <div class="aviso aviso-info">El simulador de esta práctica aún no está disponible.</div>
-$else:
-  <section id="lab" class="lab"
-    data-clave="$clave" data-asignacion="$hash_asig" data-max="$a['practicas']['puntuacion_maxima']"
-    data-demo="$(1 if demo else 0)" data-csrf="$csrf()">
-    <div class="lab-lienzo"><div id="lienzo"></div></div>
-    <aside class="lab-panel">
-      <div id="reto" class="reto"></div>
-      <div id="controles" class="controles"></div>
-      <div class="lab-botones">
-        <button id="btn-ejecutar" class="btn btn-verde" type="button">Ejecutar simulación</button>
-        <button id="btn-reiniciar" class="btn btn-claro" type="button">Reiniciar</button>
-      </div>
-      <div id="telemetria" class="telemetria" aria-live="polite"></div>
-      <div id="resultado" class="resultado" aria-live="polite"></div>
-    </aside>
-  </section>
+<section class="sim-page">
+  <header class="sim-header"><div><span class="sim-eyebrow">LABORATORIO VIRTUAL · FÍSICA INTERACTIVA</span><h1>$a['practicas']['nombre']</h1><p>
+    $if demo:
+      Vista previa para explorar el simulador; este resultado no se guarda.
+    $else:
+      Modifica las variables, resuelve el reto y mira si tu predicción coincide con el resultado físico.
+    </p></div><div class="sim-xp-badge"><strong>$a['practicas']['puntuacion_maxima']</strong><span>XP máx.</span></div></header>
+  $if not clave:
+    <div class="sim-unavailable" role="alert"><span>⚠</span><div><b>Este simulador todavía no está disponible</b><p>El administrador debe vincular esta práctica con uno de los simuladores interactivos del laboratorio.</p></div></div>
+  $else:
+    <section id="lab" class="lab" data-clave="$clave" data-asignacion="$hash_asig" data-max="$a['practicas']['puntuacion_maxima']" data-demo="$(1 if demo else 0)" data-csrf="$csrf()">
+      <div class="lab-lienzo"><div class="lab-canvas-label"><span>SIMULACIÓN EN VIVO</span><i></i></div><div id="lienzo"></div><div class="lab-legend"><span><i></i> Cuerpo</span><span><i></i> Trayectoria / vector</span></div></div>
+      <aside class="lab-panel">
+        <div class="sim-panel-heading"><span class="sim-step">TU DESAFÍO</span><h2>Experimenta y descubre</h2></div>
+        <div id="reto" class="reto" aria-live="polite"></div>
+        <div id="controles" class="controles"></div>
+        <div class="lab-botones"><button id="btn-ejecutar" class="btn btn-verde" type="button">▶ Ejecutar experimento</button><button id="btn-reiniciar" class="btn btn-claro" type="button">↻ Reiniciar</button><button id="btn-nuevo-reto" class="btn btn-claro" type="button">Nuevo reto</button></div>
+        <div class="sim-live-label"><span></span> MEDICIONES EN TIEMPO REAL</div>
+        <div id="telemetria" class="telemetria" aria-live="polite"></div>
+        <div id="resultado" class="resultado" aria-live="polite"></div>
+      </aside>
+    </section>
+</section>
+$if clave:
   <script src="/static/vendor/matter.min.js"></script>
   <script src="/static/vendor/pixi.min.js"></script>
   <script src="/static/js/motor_core.js"></script>

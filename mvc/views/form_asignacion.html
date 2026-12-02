@@ -1,20 +1,29 @@
 $def with (g, practicas, error)
 $var titulo: Asignar práctica
-<section class="tarjeta formulario angosto">
+$var extra_head: <link rel="stylesheet" href="/static/css/admin.css">
+<section class="admin-form-layout">
+  <a class="admin-back-link" href="/grupos/ver/$firmar('grupo', g['id_grupo'])">← Volver al grupo</a>
+  <div class="admin-form-card">
+  <div class="admin-form-icon">◈</div><span class="admin-kicker">AULA VIRTUAL · $g['nombre']</span>
   <h1>Asignar práctica</h1>
-  <p class="sub">Grupo: $g['nombre']</p>
+  <p class="admin-form-intro">La asignación aparecerá en el tablero del alumno; desde ahí podrá abrir el simulador interactivo y resolver el reto.</p>
   $if error:
     <div class="aviso aviso-error" role="alert">$error</div>
-  <form method="post" action="/asignaciones/insertar/$firmar('grupo', g['id_grupo'])">
+  $if not practicas:
+    <div class="aviso aviso-info">No hay prácticas disponibles. Solicita al administrador que agregue simuladores interactivos al catálogo.</div>
+  $else:
+    <form method="post" action="/asignaciones/insertar/$firmar('grupo', g['id_grupo'])" class="admin-form">
     $:campo_csrf()
     <label for="id_practica">Práctica</label>
     <select id="id_practica" name="id_practica" required>
       $for p in practicas:
-        <option value="$(firmar('practica', p['id_practica']))">$p['nombre']</option>
+        <option value="$(firmar('practica', p['id_practica']))">$p['nombre'] · hasta $p['puntuacion_maxima'] XP</option>
     </select>
-    <label for="fecha_limite">Fecha y hora límite</label>
+    <label for="fecha_limite">Fecha y hora de cierre</label>
     <input id="fecha_limite" name="fecha_limite" type="datetime-local" required>
-    <button class="btn btn-verde btn-block" type="submit">Asignar</button>
-  </form>
-  <p class="nota">La asignación se crea inactiva. Actívala desde el grupo cuando quieras abrirla.</p>
+    <small class="nota">La hora se interpreta en la zona horaria configurada para el laboratorio.</small>
+    <button class="admin-button admin-button-primary admin-submit" type="submit">Programar asignación <span>→</span></button>
+    </form>
+  <div class="admin-form-help"><span>✦</span><p>Se crea como pendiente. Actívala desde el grupo cuando quieras que los alumnos puedan iniciar la práctica.</p></div>
+  </div>
 </section>

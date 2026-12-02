@@ -1,15 +1,18 @@
 $def with (u, activas)
 $var titulo: Practicar
 <h1>Prácticas disponibles</h1>
+<p class="sub">Abre cada simulador, ajusta sus variables y completa el reto para registrar tus puntos.</p>
 $if activas:
   <section class="rejilla-3">
   $for a in activas:
     $ ha = firmar('asignacion', a['id_asignacion'])
-    <article class="tarjeta">
+    <article class="tarjeta practica-alumno">
+      <span class="chip chip-ok">Disponible ahora</span>
       <h3>$a['practicas']['nombre']</h3>
-      <p class="sub">$a['grupos']['nombre']</p>
-      <p>Cierra: $fecha_local(a['fecha_limite'])</p>
-      <a class="btn btn-verde btn-sm" href="/simulacion/$ha">Iniciar práctica</a>
+      <p class="sub">Grupo: $a['grupos']['nombre']</p>
+      <p>Hasta <strong>$a['practicas']['puntuacion_maxima'] XP</strong> · Cierra: $fecha_local(a['fecha_limite'])</p>
+      <p class="nota">El simulador medirá tu experimento y guardará el mejor puntaje.</p>
+      <a class="btn btn-verde btn-sm" href="/simulacion/$ha">Abrir simulador →</a>
       <a class="btn btn-claro btn-sm" href="/leaderboard/$ha">Ranking</a>
     </article>
   </section>

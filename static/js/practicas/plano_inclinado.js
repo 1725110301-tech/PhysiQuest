@@ -21,7 +21,16 @@
       return 2 * metros / (e.tLlegada * e.tLlegada);
     },
     nuevoObjetivo() { const ts = [3, 4, 5, 6]; return { t: ts[Math.floor(Math.random() * ts.length)] }; },
-    retoTexto(o) { return `Reto: el bloque debe recorrer los 30 m del plano en ${o.t.toFixed(0)} s. Ajusta el ángulo y la fricción (la masa no influye).`; },
+    retoTexto(o, v) { return `Reto: el bloque debe recorrer ${v.longitud} m en ${o.t.toFixed(0)} s. Ajusta el ángulo, la fricción y la longitud (la masa no influye).`; },
+    puntuar(ctx, predicha, max) {
+      if (ctx.estado.atascado || ctx.estado.tLlegada === null) return 0;
+      const real = this.valorReal(ctx);
+      return Math.round(max * (0.75 * MC.precision(ctx.estado.tLlegada, ctx.objetivo.t) + 0.25 * MC.precision(predicha, real)));
+    },
+    resumenReto(ctx) {
+      return ctx.estado.tLlegada === null ? 'El bloque no llegó a la base. Reduce la fricción o aumenta el ángulo.'
+        : `Meta: ${ctx.objetivo.t.toFixed(0)} s · Tiempo logrado: ${ctx.estado.tLlegada.toFixed(2)} s.`;
+    },
 
     crear(ctx) {
       const M = ctx.M, v = ctx.valores, a = v.angulo * Math.PI / 180, mu = v.friccion;

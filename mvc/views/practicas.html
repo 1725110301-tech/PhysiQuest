@@ -10,7 +10,7 @@ $if u['rol'] == 'administrador':
     $if practicas:
       <section class="admin-practice-grid" aria-label="Prácticas disponibles">
         $for p in practicas:
-          <article class="admin-practice-card"><div class="admin-practice-symbol">◈</div><div class="admin-practice-copy"><span class="admin-practice-label">SIMULADOR DE FÍSICA</span><h2>$p['nombre']</h2><p>Experiencia disponible para asignar a los grupos.</p></div><div class="admin-practice-footer"><span>Recompensa máxima</span><strong>$p['puntuacion_maxima'] <small>XP</small></strong></div></article>
+          <article class="admin-practice-card"><div class="admin-practice-symbol">◈</div><div class="admin-practice-copy"><span class="admin-practice-label">SIMULADOR INTERACTIVO</span><h2>$p['nombre']</h2><p>El alumno modifica variables, ejecuta el modelo físico y recibe una evaluación.</p></div><div class="admin-practice-footer"><span>Recompensa máxima</span><strong>$p['puntuacion_maxima'] <small>XP</small></strong></div><a class="admin-group-open" href="/practicas/probar/$firmar('practica', p['id_practica'])">Probar simulador <span>→</span></a></article>
       </section>
     $else:
       <div class="admin-table-card"><div class="admin-empty-state"><span>◈</span><b>El catálogo está vacío</b><small>Agrega la primera práctica para preparar el laboratorio.</small><a class="admin-button admin-button-primary" href="/practicas/insertar">Agregar práctica</a></div></div>
@@ -19,10 +19,16 @@ $if u['rol'] == 'administrador':
 $else:
   <h1>Catálogo de prácticas</h1>
   $if practicas:
-    <div class="tabla-scroll"><table><thead><tr><th>Práctica</th><th>Puntuación máxima (XP)</th></tr></thead>
+    <div class="tabla-scroll"><table><thead><tr><th>Práctica</th><th>Puntuación máxima (XP)</th>
+      $if u['rol'] == 'docente':
+        <th>Vista previa</th>
+    </tr></thead>
       <tbody>
       $for p in practicas:
-        <tr><td>$p['nombre']</td><td>$p['puntuacion_maxima']</td></tr>
+        <tr><td>$p['nombre']</td><td>$p['puntuacion_maxima']</td>
+        $if u['rol'] == 'docente':
+          <td><a class="btn btn-claro btn-sm" href="/practicas/probar/$firmar('practica', p['id_practica'])">Probar</a></td>
+        </tr>
       </tbody>
     </table></div>
   $else:

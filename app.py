@@ -26,6 +26,7 @@ urls = (
     "/grupos/borrar/(.+)", C + "borrar_grupo.BorrarGrupo",
     "/grupos/baja/(.+)/(.+)", C + "baja_alumno_grupo.BajaAlumnoGrupo",
     "/practicas", C + "practicas.Practicas",
+    "/practicas/probar/(.+)", C + "simulacion.VistaPrevia",
     "/practicas/insertar", C + "insertar_practica.InsertarPractica",
     "/asignaciones", C + "asignaciones.Asignaciones",
     "/asignaciones/insertar/(.+)", C + "insertar_asignacion.InsertarAsignacion",

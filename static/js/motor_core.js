@@ -13,6 +13,8 @@
 
   const limitar = (x, a, b) => Math.min(b, Math.max(a, x));
   const puntaje = (error, tolerancia) => limitar(1 - error / tolerancia, 0, 1);
+  const precision = (valor, esperado) => Number.isFinite(valor) && Number.isFinite(esperado)
+    ? limitar(1 - Math.abs(valor - esperado) / Math.max(Math.abs(esperado), 0.25), 0, 1) : 0;
 
   function registrar(clave, definicion) { practicas[clave] = definicion; }
 
@@ -45,17 +47,24 @@
   /* ---------- Interfaz (navegador) ---------- */
   function iniciar(el) {
     const def = practicas[el.dataset.clave];
-    if (!def || !root.PIXI) return;
+    if (!def || !root.PIXI) {
+      const reto = el.querySelector('#reto');
+      if (reto) reto.textContent = !def ? 'Este simulador no está disponible en el sistema.' : 'No se pudo cargar el motor gráfico. Recarga la página.';
+      el.querySelectorAll('button').forEach(b => { b.disabled = true; });
+      return;
+    }
     const max = parseInt(el.dataset.max, 10) || 100;
     const demo = el.dataset.demo === '1';
-    const objetivo = {};
+    let objetivo = def.nuevoObjetivo ? def.nuevoObjetivo() : {};
     const valores = {};
     def.controles.forEach(c => { valores[c.id] = c.valor; });
 
     const $ = id => el.querySelector('#' + id);
     const cont = $('lienzo'), panelControles = $('controles'), panelTele = $('telemetria'),
-          panelRes = $('resultado'), btnEjecutar = $('btn-ejecutar'), btnReiniciar = $('btn-reiniciar');
-    $('reto').textContent = 'Predice el resultado y compara tu cálculo con la simulación.';
+          panelRes = $('resultado'), btnEjecutar = $('btn-ejecutar'), btnReiniciar = $('btn-reiniciar'),
+          btnNuevoReto = $('btn-nuevo-reto'), reto = $('reto');
+    const mostrarReto = () => { reto.textContent = def.retoTexto ? def.retoTexto(objetivo, valores) : 'Explora el simulador y compara tu predicción con el resultado.'; };
+    mostrarReto();
 
     const app = new PIXI.Application({ width: MUNDO.ancho, height: MUNDO.alto, backgroundColor: 0x0f2744,
       antialias: true, resolution: window.devicePixelRatio || 1, autoDensity: true });
@@ -77,10 +86,11 @@
 
     /* Controles: slider + campo numerico sincronizados (RF-07) */
     const invalidos = new Set();
+    btnEjecutar.disabled = true;
     const prediccion = document.createElement('div');
     prediccion.className = 'control';
     prediccion.innerHTML = `<label for="prediccion">Tu predicción: ${def.prediccion.etiqueta} (${def.prediccion.unidad})</label>
-      <input type="number" id="prediccion" min="${def.prediccion.min}" step="any" inputmode="decimal" required>
+      <input type="number" id="prediccion" min="${def.prediccion.min}" step="any" inputmode="decimal" placeholder="Escribe tu predicción" required>
       <small class="error-campo" id="error-prediccion" hidden>Escribe una predicción válida</small>`;
     panelControles.appendChild(prediccion);
     const campoPrediccion = prediccion.querySelector('#prediccion');
@@ -108,6 +118,7 @@
         if (!ok) { invalidos.add(c.id); } else {
           invalidos.delete(c.id); valores[c.id] = v;
           if (desdeRango) num.value = v; else rango.value = v;
+          mostrarReto();
           if (estado === 'listo') { ctx = crearContexto(def, valores, objetivo, max); }
         }
         btnEjecutar.disabled = invalidos.size > 0 || estado === 'corriendo';
@@ -125,10 +136,10 @@
       estado = 'terminado';
       const r = def.resultado(ctx);
       const predicha = Number(campoPrediccion.value), real = def.valorReal(ctx);
-      const errorRelativo = real === 0 ? (predicha === 0 ? 0 : 1) : Math.abs(predicha - real) / Math.abs(real);
-      r.xp = Math.max(0, Math.min(max, Math.round(max * (1 - errorRelativo))));
+      r.xp = def.puntuar ? def.puntuar(ctx, predicha, max) : Math.round(max * precision(predicha, real));
+      const resumenReto = def.resumenReto ? def.resumenReto(ctx) : '';
       panelRes.className = 'resultado visible';
-      panelRes.innerHTML = `<p>${r.mensaje}</p><p>Predicción: ${predicha.toFixed(2)} ${def.prediccion.unidad} · Resultado: ${real.toFixed(2)} ${def.prediccion.unidad} · Error: ${(errorRelativo * 100).toFixed(1)}%</p><p class="xp">+${r.xp} XP <small>de ${max}</small></p><p>XP = máximo × (1 − error relativo)</p><p class="srv" id="srv"></p>`;
+      panelRes.innerHTML = `<p>${r.mensaje}</p>${resumenReto ? `<p class="reto-resumen">${resumenReto}</p>` : ''}<p>Tu predicción: ${predicha.toFixed(2)} ${def.prediccion.unidad} · Resultado medido: ${Number.isFinite(real) ? real.toFixed(2) : 'sin medición'} ${def.prediccion.unidad}</p><p class="xp">+${r.xp} XP <small>de ${max}</small></p><p class="xp-rule">Los puntos combinan qué tan cerca quedaste del reto y la precisión de tu predicción.</p><p class="srv" id="srv"></p>`;
       btnEjecutar.disabled = true;
       if (demo) { $('srv').textContent = 'Vista previa: este intento no se guarda.'; return; }
       $('srv').textContent = 'Guardando intento…';
@@ -151,6 +162,14 @@
       btnEjecutar.disabled = invalidos.size > 0;
       ctx = crearContexto(def, valores, objetivo, max);
     });
+    btnNuevoReto.addEventListener('click', () => {
+      if (estado === 'corriendo') return;
+      objetivo = def.nuevoObjetivo ? def.nuevoObjetivo() : {};
+      mostrarReto(); campoPrediccion.value = '';
+      invalidos.add('prediccion'); errorPrediccion.hidden = true; campoPrediccion.classList.remove('invalido');
+      estado = 'listo'; bloquear(false); panelRes.className = 'resultado'; panelRes.innerHTML = '';
+      btnEjecutar.disabled = true; ctx = crearContexto(def, valores, objetivo, max);
+    });
 
     app.ticker.add(() => {
       if (estado === 'corriendo') {
@@ -165,5 +184,5 @@
     });
   }
 
-  root.MotorCore = { DT, MUNDO, registrar, practicas, crearContexto, paso, simularCompleto, iniciar, limitar, puntaje };
+  root.MotorCore = { DT, MUNDO, registrar, practicas, crearContexto, paso, simularCompleto, iniciar, limitar, puntaje, precision };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -2,6 +2,7 @@
 import logging
 
 from mvc.models.conexion import get_db
+from mvc.simuladores import clave_simulador, simulador_por_clave
 
 logger = logging.getLogger(__name__)
 
@@ -15,12 +16,18 @@ def obtener(id_practica: int) -> dict | None:
     return r.data[0] if r.data else None
 
 
-def crear(nombre: str, puntuacion: str) -> tuple[str, dict]:
+def crear(nombre: str, puntuacion: str, clave: str) -> tuple[str, dict]:
     """Devuelve ('ok'|'existe'|'invalido'|'error', {campo: error})."""
     errores: dict = {}
-    nombre = (nombre or "").strip()
-    if not nombre or len(nombre) > 120:
-        errores["nombre"] = "Escribe un nombre (máx. 120 caracteres)"
+    titulo = (nombre or "").strip()
+    simulador = simulador_por_clave(clave or "")
+    if not titulo or len(titulo) > 85:
+        errores["nombre"] = "Escribe un nombre para el reto (máx. 85 caracteres)"
+    if not simulador:
+        errores["simulador"] = "Selecciona un simulador disponible"
+    nombre = f"{simulador['nombre']} — {titulo}" if simulador and titulo else ""
+    if len(nombre) > 120:
+        errores["nombre"] = "Acorta el nombre del reto"
     try:
         pts = int(puntuacion)
         if pts <= 0:

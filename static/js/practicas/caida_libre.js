@@ -14,6 +14,16 @@
     valorReal(ctx) { return ctx.estado.tCaida || Math.sqrt(2 * ctx.valores.altura / G); },
     nuevoObjetivo() { const ts = [1.5, 2, 2.5, 3, 3.5]; return { t: ts[Math.floor(Math.random() * ts.length)] }; },
     retoTexto(o) { return `Reto: la esfera debe tardar ${o.t.toFixed(1)} s en llegar al suelo (g = 9.81 m/s²). ¿Desde qué altura la sueltas? Pista: la masa no influye.`; },
+    puntuar(ctx, predicha, max) {
+      if (ctx.estado.tCaida === null) return 0;
+      const real = ctx.estado.tCaida;
+      return Math.round(max * (0.75 * MC.precision(real, ctx.objetivo.t) + 0.25 * MC.precision(predicha, real)));
+    },
+    resumenReto(ctx) {
+      const real = ctx.estado.tCaida;
+      return real === null ? 'La esfera no alcanzó el suelo. Ajusta la altura y vuelve a intentarlo.'
+        : `Meta: ${ctx.objetivo.t.toFixed(1)} s · Alcanzaste: ${real.toFixed(2)} s.`;
+    },
 
     crear(ctx) {
       const M = ctx.M;

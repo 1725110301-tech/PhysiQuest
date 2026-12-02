@@ -16,6 +16,16 @@
     valorReal(ctx) { return (ctx.estado.xAterrizaje - X0) / PPM; },
     nuevoObjetivo() { const ds = [50, 80, 110, 140, 170]; return { x: ds[Math.floor(Math.random() * ds.length)] }; },
     retoTexto(o) { return `Reto: lanza el proyectil para que caiga en el blanco rojo, a ${o.x} m de distancia (g = 9.81 m/s²).`; },
+    puntuar(ctx, predicha, max) {
+      if (ctx.estado.xAterrizaje === null) return 0;
+      const real = this.valorReal(ctx);
+      return Math.round(max * (0.75 * MC.precision(real, ctx.objetivo.x) + 0.25 * MC.precision(predicha, real)));
+    },
+    resumenReto(ctx) {
+      const real = this.valorReal(ctx);
+      return Number.isFinite(real) ? `Blanco: ${ctx.objetivo.x} m · Caída: ${real.toFixed(1)} m · Desvío: ${Math.abs(real - ctx.objetivo.x).toFixed(1)} m.`
+        : 'El proyectil no alcanzó el suelo. Ajusta el lanzamiento y vuelve a intentarlo.';
+    },
 
     crear(ctx) {
       const M = ctx.M, v = ctx.valores, a = v.angulo * Math.PI / 180;
