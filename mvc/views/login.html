@@ -1,0 +1,15 @@
+$def with (error)
+$var titulo: Iniciar sesión
+<section class="tarjeta formulario angosto">
+  <h1>Iniciar sesión</h1>
+  $if error:
+    <div class="aviso aviso-error" role="alert">$error</div>
+  <form method="post" action="/login" autocomplete="on">
+    $:campo_csrf()
+    <label for="correo">Correo</label>
+    <input id="correo" name="correo" type="email" required maxlength="120" autocomplete="username">
+    <label for="password">Contraseña</label>
+    <input id="password" name="password" type="password" required maxlength="128" autocomplete="current-password">
+    <button class="btn btn-verde btn-block" type="submit">Iniciar sesión</button>
+  </form>
+</section>

@@ -1,0 +1,13 @@
+$def with (rol, nombre, correo, password)
+$var titulo: Registro exitoso
+<section class="tarjeta formulario angosto">
+  <h1>$rol.capitalize() registrado correctamente</h1>
+  <p><strong>$nombre</strong></p>
+  <dl class="datos">
+    <dt>Usuario (correo)</dt><dd>$correo</dd>
+    <dt>Contraseña</dt><dd><code>$password</code></dd>
+  </dl>
+  <div class="aviso aviso-info">Entrega esta contraseña ahora: no se volverá a mostrar.</div>
+  <a class="btn btn-verde" href="/${rol}s/insertar">Registrar otro</a>
+  <a class="btn btn-claro" href="/dashboard">Volver al panel</a>
+</section>

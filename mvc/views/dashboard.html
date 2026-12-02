@@ -1,0 +1,35 @@
+$def with (u, grupos, pendientes)
+$var titulo: Panel
+<h1>Hola, $u['nombre']</h1>
+<p class="sub">Rol: $u['rol'].capitalize()</p>
+$if u['rol'] == 'administrador':
+  <section class="rejilla-3">
+    <a class="tarjeta enlace" href="/alumnos/insertar"><h3>Registrar alumno</h3><p>Crea la cuenta y genera su contraseña.</p></a>
+    <a class="tarjeta enlace" href="/docentes/insertar"><h3>Registrar docente</h3><p>Crea la cuenta y genera su contraseña.</p></a>
+    <a class="tarjeta enlace" href="/practicas"><h3>Catálogo de prácticas</h3><p>Consulta y agrega simuladores.</p></a>
+  </section>
+  <h2>Todos los grupos ($len(grupos))</h2>
+$elif u['rol'] == 'docente':
+  <section class="rejilla-3">
+    <a class="tarjeta enlace" href="/grupos/insertar"><h3>Nuevo grupo</h3><p>Crea un aula y comparte su código.</p></a>
+    <a class="tarjeta enlace" href="/asignaciones"><h3>Asignaciones</h3><p>Activa prácticas y revisa el ranking.</p></a>
+    <a class="tarjeta enlace" href="/practicas"><h3>Prácticas</h3><p>Catálogo disponible.</p></a>
+  </section>
+  <h2>Mis grupos ($len(grupos))</h2>
+$else:
+  <section class="rejilla-3">
+    <a class="tarjeta enlace" href="/asignaciones"><h3>Practicar</h3><p>$pendientes práctica(s) activa(s).</p></a>
+    <a class="tarjeta enlace" href="/historial"><h3>Mi historial</h3><p>Tus puntajes y pendientes.</p></a>
+    <a class="tarjeta enlace" href="/grupos"><h3>Unirme a un grupo</h3><p>Escribe el código de tu docente.</p></a>
+  </section>
+  <h2>Mis grupos ($len(grupos))</h2>
+$if grupos:
+  <ul class="lista">
+  $for g in grupos:
+    <li><span>$g['nombre']</span>
+    $if u['rol'] != 'alumno':
+      <a class="btn btn-claro btn-sm" href="/grupos/ver/$firmar('grupo', g['id_grupo'])">Ver</a>
+    </li>
+  </ul>
+$else:
+  <p class="vacio">Aún no hay grupos.</p>

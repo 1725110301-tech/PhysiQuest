@@ -1,0 +1,24 @@
+$def with (u, filas)
+$var titulo: Mi historial
+<h1>Mi historial</h1>
+$if filas:
+  <div class="tabla-scroll"><table>
+    <thead><tr><th>Grupo</th><th>Práctica</th><th>Estado</th><th>Mejor XP</th><th>Fecha límite</th></tr></thead>
+    <tbody>
+    $for f in filas:
+      <tr><td>$f['grupos']['nombre']</td><td>$f['practicas']['nombre']</td>
+      <td>
+      $if estado_asignacion(f) == 'Activa':
+        <span class="chip chip-ok">Activa</span>
+      $elif estado_asignacion(f) == 'Cerrada':
+        <span class="chip">Cerrada</span>
+      $else:
+        <span class="chip">Pendiente</span>
+      $if f['completada']:
+        <small> · Completada</small>
+      </td>
+      <td>$(f['mejor_xp'] if f['mejor_xp'] is not None else '—')</td><td>$fecha_local(f['fecha_limite'])</td></tr>
+    </tbody>
+  </table></div>
+$else:
+  <p class="vacio">Aún no tienes prácticas asignadas.</p>

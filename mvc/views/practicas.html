@@ -1,0 +1,15 @@
+$def with (u, practicas)
+$var titulo: Prácticas
+<h1>Catálogo de prácticas</h1>
+$if u['rol'] == 'administrador':
+  <p><a class="btn btn-verde" href="/practicas/insertar">Agregar práctica</a></p>
+$if practicas:
+  <div class="tabla-scroll"><table>
+    <thead><tr><th>Práctica</th><th>Puntuación máxima (XP)</th></tr></thead>
+    <tbody>
+    $for p in practicas:
+      <tr><td>$p['nombre']</td><td>$p['puntuacion_maxima']</td></tr>
+    </tbody>
+  </table></div>
+$else:
+  <p class="vacio">El catálogo está vacío.</p>

@@ -1,0 +1,37 @@
+$def with (u, grupos)
+$var titulo: Grupos
+<h1>Grupos</h1>
+$if u['rol'] == 'docente':
+  <p><a class="btn btn-verde" href="/grupos/insertar">Nuevo grupo</a></p>
+$if u['rol'] == 'alumno':
+  <section class="tarjeta formulario angosto">
+    <h3>Unirme a un grupo</h3>
+    <form method="post" action="/grupos/unirse" class="en-linea">
+      $:campo_csrf()
+      <input name="codigo" required minlength="10" maxlength="10" placeholder="Código de 10 caracteres" style="text-transform:uppercase" aria-label="Código del grupo">
+      <button class="btn btn-verde" type="submit">Unirme</button>
+    </form>
+  </section>
+$if grupos:
+  <div class="tabla-scroll"><table>
+    <thead><tr><th>Grupo</th>
+    $if u['rol'] != 'docente':
+      <th>Docente</th>
+    $if u['rol'] == 'docente':
+      <th>Código</th>
+    <th></th></tr></thead>
+    <tbody>
+    $for g in grupos:
+      <tr><td>$g['nombre']</td>
+      $if u['rol'] != 'docente':
+        <td>$g['usuarios']['nombre']</td>
+      $if u['rol'] == 'docente':
+        <td><code>$g['codigo']</code></td>
+      <td class="der">
+      $if u['rol'] != 'alumno':
+        <a class="btn btn-claro btn-sm" href="/grupos/ver/$firmar('grupo', g['id_grupo'])">Ver</a>
+      </td></tr>
+    </tbody>
+  </table></div>
+$else:
+  <p class="vacio">No hay grupos todavía.</p>

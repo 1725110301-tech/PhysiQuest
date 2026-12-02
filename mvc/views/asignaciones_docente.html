@@ -1,0 +1,27 @@
+$def with (u, asigs)
+$var titulo: Asignaciones
+<h1>Asignaciones de mis grupos</h1>
+$if asigs:
+  <div class="tabla-scroll"><table>
+    <thead><tr><th>Grupo</th><th>Práctica</th><th>Fecha límite</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+    $for a in asigs:
+      $ ha = firmar('asignacion', a['id_asignacion'])
+      <tr><td>$a['grupos']['nombre']</td><td>$a['practicas']['nombre']</td>
+      <td>$fecha_local(a['fecha_limite'])</td>
+      <td>
+      $if estado_asignacion(a) == 'Activa':
+        <span class="chip chip-ok">Activa</span>
+      $else:
+        <span class="chip">Inactiva</span>
+      </td>
+      <td class="der">
+        <a class="btn btn-claro btn-sm" href="/simulacion/$ha">Probar</a>
+        <a class="btn btn-claro btn-sm" href="/leaderboard/$ha">Ranking</a>
+        $if estado_asignacion(a) == 'Pendiente':
+          <form method="post" action="/asignaciones/activar/$ha" class="en-linea">$:campo_csrf()<button class="btn btn-verde btn-sm" type="submit">Activar práctica</button></form>
+      </td></tr>
+    </tbody>
+  </table></div>
+$else:
+  <p class="vacio">Aún no asignas prácticas. Entra a uno de tus grupos y presiona “Asignar práctica”.</p>

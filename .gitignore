@@ -1,5 +1,9 @@
 .env
+aplicacion.log
+sessions/
 __pycache__/
 *.pyc
-aplicacion.log
 .venv/
+.vscode/
+.DS_Store
+*.log

@@ -1,0 +1,14 @@
+$def with (u, a, filas)
+$var titulo: Ranking
+<h1>Ranking · $a['practicas']['nombre']</h1>
+<p class="sub">Grupo: $a['grupos']['nombre'] · Solo cuenta el mejor intento de cada alumno</p>
+$if filas:
+  <div class="tabla-scroll"><table>
+    <thead><tr><th>#</th><th>Alumno</th><th>Mejor XP</th></tr></thead>
+    <tbody>
+    $for f in filas:
+      <tr class="$('yo' if (u['rol'] == 'alumno' and f['id_alumno'] == u['id_usuario']) else '')"><td>$loop.index</td><td>$f['alumno']</td><td>$f['mejor_xp']</td></tr>
+    </tbody>
+  </table></div>
+$else:
+  <p class="vacio">Todavía nadie tiene intentos.</p>

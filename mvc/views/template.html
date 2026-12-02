@@ -1,0 +1,54 @@
+$def with (content)
+$ rol = session.get('rol')
+$ aviso = flash()
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$:content.get('titulo', 'Laboratorio Virtual de Física') · UTEC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+$:content.get('extra_head', '')
+</head>
+<body>
+<header class="navbar">
+  <div class="navbar-in">
+    <a class="marca" href="/"><span class="marca-logo">UTEC</span><span class="marca-txt">Laboratorio Virtual de Física</span></a>
+    <input type="checkbox" id="menu-toggle" class="menu-toggle" aria-label="Abrir menú">
+    <label for="menu-toggle" class="menu-btn" aria-hidden="true"><span></span><span></span><span></span></label>
+    <nav class="menu">
+      $if rol:
+        <a href="/dashboard">Inicio</a>
+        $if rol == 'administrador':
+          <a href="/usuarios">Usuarios</a>
+          <a href="/alumnos/insertar">Registrar alumno</a>
+          <a href="/docentes/insertar">Registrar docente</a>
+          <a href="/practicas">Prácticas</a>
+          <a href="/grupos">Grupos</a>
+        $elif rol == 'docente':
+          <a href="/grupos">Mis grupos</a>
+          <a href="/asignaciones">Asignaciones</a>
+          <a href="/practicas">Prácticas</a>
+        $else:
+          <a href="/grupos">Mis grupos</a>
+          <a href="/asignaciones">Practicar</a>
+          <a href="/historial">Mi historial</a>
+        <form method="post" action="/cerrar_sesion" class="form-salir">
+          $:campo_csrf()
+          <button type="submit" class="btn btn-claro btn-sm">Cerrar sesión</button>
+        </form>
+      $else:
+        <a href="/login" class="btn btn-verde btn-sm">Iniciar sesión</a>
+    </nav>
+  </div>
+</header>
+<main class="contenedor">
+  $if aviso:
+    <div class="aviso aviso-$aviso['tipo']" role="status">$aviso['texto']</div>
+  $:content
+</main>
+<footer class="footer">Universidad Tecnológica de Tulancingo · Ingeniería de Software · Laboratorio Virtual de Física</footer>
+</body>
+</html>

@@ -1,0 +1,24 @@
+/* Laboratorio: en escritorio controles junto al lienzo; en movil se apilan debajo (RF-19) */
+.lab{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:16px;align-items:start}
+.lab-lienzo{background:#0f2744;border-radius:var(--radio);overflow:hidden;box-shadow:0 1px 3px rgba(16,24,40,.2)}
+#lienzo{width:100%;line-height:0}
+#lienzo canvas{width:100%!important;height:auto!important;display:block}
+.lab-panel{background:#fff;border-radius:var(--radio);padding:16px;box-shadow:0 1px 3px rgba(16,24,40,.08);min-width:0}
+.reto{background:#eaf1fb;border-left:4px solid var(--azul);border-radius:8px;padding:10px 12px;font-size:.9rem;margin-bottom:12px}
+.control{margin-bottom:12px}
+.control label{display:block;font-weight:500;font-size:.9rem;margin-bottom:4px}
+.unidad{color:#667085;font-weight:400}
+.control-campos{display:flex;gap:10px;align-items:center}
+.control-campos input[type=range]{flex:1;min-width:0;accent-color:var(--verde)}
+.control-campos input[type=number]{width:86px;padding:8px;border:1px solid var(--borde);border-radius:8px;font:inherit}
+.lab-botones{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.lab-botones .btn{flex:1}
+.telemetria{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.telemetria div{background:var(--gris);border-radius:8px;padding:8px;text-align:center;font-size:.75rem;color:#667085}
+.telemetria strong{display:block;color:var(--azul);font-size:.95rem}
+.resultado{display:none;background:#f1faf5;border:1px solid #9bd3b3;border-radius:10px;padding:12px;font-size:.9rem}
+.resultado.visible{display:block}
+.resultado p{margin:.3em 0}
+.resultado .xp{font-size:1.5rem;font-weight:700;color:var(--verde)}
+.srv.ok{color:#0b5c2e}.srv.error{color:var(--rojo)}
+@media (max-width:768px){.lab{grid-template-columns:1fr}}

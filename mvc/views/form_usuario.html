@@ -1,0 +1,15 @@
+$def with (rol, error)
+$var titulo: Registrar $rol
+<section class="tarjeta formulario angosto">
+  <h1>Registrar $rol</h1>
+  $if error:
+    <div class="aviso aviso-error" role="alert">$error</div>
+  <form method="post" action="/${rol}s/insertar">
+    $:campo_csrf()
+    <label for="nombre">Nombre completo</label>
+    <input id="nombre" name="nombre" required maxlength="100">
+    <label for="correo">Correo</label>
+    <input id="correo" name="correo" type="email" required maxlength="120">
+    <button class="btn btn-verde btn-block" type="submit">Registrar $rol</button>
+  </form>
+</section>

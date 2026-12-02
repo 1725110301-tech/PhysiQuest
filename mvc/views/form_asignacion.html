@@ -1,0 +1,20 @@
+$def with (g, practicas, error)
+$var titulo: Asignar práctica
+<section class="tarjeta formulario angosto">
+  <h1>Asignar práctica</h1>
+  <p class="sub">Grupo: $g['nombre']</p>
+  $if error:
+    <div class="aviso aviso-error" role="alert">$error</div>
+  <form method="post" action="/asignaciones/insertar/$firmar('grupo', g['id_grupo'])">
+    $:campo_csrf()
+    <label for="id_practica">Práctica</label>
+    <select id="id_practica" name="id_practica" required>
+      $for p in practicas:
+        <option value="$(firmar('practica', p['id_practica']))">$p['nombre']</option>
+    </select>
+    <label for="fecha_limite">Fecha y hora límite</label>
+    <input id="fecha_limite" name="fecha_limite" type="datetime-local" required>
+    <button class="btn btn-verde btn-block" type="submit">Asignar</button>
+  </form>
+  <p class="nota">La asignación se crea inactiva. Actívala desde el grupo cuando quieras abrirla.</p>
+</section>

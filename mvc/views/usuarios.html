@@ -1,0 +1,16 @@
+$def with (usuarios, id_actual, error)
+$var titulo: Usuarios
+<section class="seccion-cabecera"><div><p class="eyebrow">Administración</p><h1>Usuarios</h1><p>Activa o desactiva cuentas sin borrar su historial.</p></div></section>
+$if error:
+  <div class="aviso aviso-error" role="alert">$error</div>
+<div class="tabla-contenedor"><table><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acción</th></tr></thead><tbody>
+$for usuario in usuarios:
+  <tr><td>$usuario['nombre']</td><td>$usuario['correo']</td><td>$usuario['rol']</td><td>$('Activo' if usuario['activo'] else 'Inactivo')</td><td>
+  $if usuario['id_usuario'] != id_actual:
+    <form method="post" action="/usuarios"><input type="hidden" name="usuario" value="$(firmar('usuario', usuario['id_usuario']))">$:campo_csrf()<button class="btn btn-claro btn-sm" type="submit">$('Desactivar' if usuario['activo'] else 'Activar')</button></form>
+  $else:
+    <span>Cuenta actual</span>
+  </td></tr>
+$if not usuarios:
+  <tr><td colspan="5">No hay usuarios registrados.</td></tr>
+</tbody></table></div>

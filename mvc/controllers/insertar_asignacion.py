@@ -1,0 +1,27 @@
+import web
+
+import seguridad
+from mvc import contexto as ctx
+from mvc.controllers._comun import grupo_propio
+from mvc.models import model_asignaciones, model_practicas
+
+
+class InsertarAsignacion:
+    def GET(self, valor):
+        u = seguridad.exigir(ctx.session, "docente")
+        g = grupo_propio(u, valor)
+        return ctx.render.form_asignacion(g, model_practicas.listar(), "")
+
+    def POST(self, valor):  # RF-05 (la asignacion nace inactiva)
+        u = seguridad.exigir(ctx.session, "docente")
+        d = web.input(id_practica="", fecha_limite="", csrf="")
+        seguridad.exigir_csrf(ctx.session, d.csrf)
+        g = grupo_propio(u, valor)
+        id_practica = seguridad.verificar("practica", d.id_practica)
+        estado = model_asignaciones.crear(g["id_grupo"], id_practica, d.fecha_limite) if model_practicas.obtener(id_practica) else "invalido"
+        if estado == "ok":
+            ctx.avisar("Práctica asignada. Actívala cuando quieras que el grupo pueda realizarla")
+            raise web.seeother("/grupos/ver/" + seguridad.firmar("grupo", g["id_grupo"]))
+        msgs = {"existe": "Esa práctica ya está asignada al grupo", "pasada": "La fecha límite debe ser futura",
+                "invalido": "Revisa la práctica y la fecha límite", "error": "No se pudo guardar la asignación"}
+        return ctx.render.form_asignacion(g, model_practicas.listar(), msgs[estado])

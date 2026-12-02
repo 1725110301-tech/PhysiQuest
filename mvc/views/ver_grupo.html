@@ -1,0 +1,57 @@
+$def with (u, g, asigs, avance, practicas)
+$var titulo: $g['nombre']
+$ hg = firmar('grupo', g['id_grupo'])
+<h1>$g['nombre']</h1>
+<p class="sub">Docente: $g['usuarios']['nombre'] · Código: <code>$g['codigo']</code></p>
+
+<h2>Avance del grupo</h2>
+$if not avance:
+  <p class="vacio">Grupo sin alumnos</p>
+$else:
+  <div class="tabla-scroll"><table>
+    <thead><tr><th>Alumno</th>
+    $for a in asigs:
+      <th>$a['practicas']['nombre']</th>
+    <th></th></tr></thead>
+    <tbody>
+    $for fila in avance:
+      <tr><td>$fila['alumno']['nombre']</td>
+      $for p in fila['puntajes']:
+        <td>$(p if p is not None else '—')</td>
+      <td class="der">
+      $if u['rol'] == 'docente':
+        <a class="btn btn-peligro btn-sm" href="/grupos/baja/$hg/$firmar('alumno', fila['alumno']['id_usuario'])">Quitar alumno</a>
+      </td></tr>
+    </tbody>
+  </table></div>
+
+<h2>Prácticas asignadas</h2>
+$if u['rol'] == 'docente':
+  <p><a class="btn btn-verde btn-sm" href="/asignaciones/insertar/$hg">Asignar práctica</a></p>
+$if asigs:
+  <div class="tabla-scroll"><table>
+    <thead><tr><th>Práctica</th><th>Fecha límite</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+    $for a in asigs:
+      $ ha = firmar('asignacion', a['id_asignacion'])
+      <tr><td>$a['practicas']['nombre']</td>
+      <td>$fecha_local(a['fecha_limite'])</td>
+      <td>
+      $if estado_asignacion(a) == 'Activa':
+        <span class="chip chip-ok">Activa</span>
+      $else:
+        <span class="chip">Inactiva</span>
+      </td>
+      <td class="der">
+        <a class="btn btn-claro btn-sm" href="/leaderboard/$ha">Ranking</a>
+        $if u['rol'] == 'docente':
+          $if estado_asignacion(a) == 'Pendiente':
+            <form method="post" action="/asignaciones/activar/$ha" class="en-linea">$:campo_csrf()<button class="btn btn-verde btn-sm" type="submit">Activar práctica</button></form>
+      </td></tr>
+    </tbody>
+  </table></div>
+$else:
+  <p class="vacio">Todavía no hay prácticas asignadas.</p>
+
+$if u['rol'] in ('docente', 'administrador'):
+  <p class="zona-peligro"><a class="btn btn-peligro" href="/grupos/borrar/$hg">Eliminar grupo</a></p>

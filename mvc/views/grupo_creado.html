@@ -1,0 +1,10 @@
+$def with (grupo)
+$var titulo: Grupo creado
+<section class="tarjeta formulario angosto centrado">
+  <h1>Grupo registrado</h1>
+  <p>$grupo['nombre']</p>
+  <p>Código de acceso para tus alumnos:</p>
+  <p class="codigo">$grupo['codigo']</p>
+  <a class="btn btn-verde" href="/grupos/ver/$firmar('grupo', grupo['id_grupo'])">Abrir grupo</a>
+  <a class="btn btn-claro" href="/grupos">Mis grupos</a>
+</section>

@@ -1,0 +1,11 @@
+$def with (g, alumno)
+$var titulo: Quitar alumno
+<section class="tarjeta formulario angosto">
+  <h1>Quitar alumno</h1>
+  <p>¿Quitar a <strong>$alumno['nombre']</strong> del grupo <strong>$g['nombre']</strong>? Su cuenta seguirá existiendo.</p>
+  <form method="post" action="/grupos/baja/$firmar('grupo', g['id_grupo'])/$firmar('alumno', alumno['id_usuario'])" class="en-linea">
+    $:campo_csrf()
+    <button class="btn btn-peligro" type="submit">Quitar alumno</button>
+    <a class="btn btn-claro" href="/grupos/ver/$firmar('grupo', g['id_grupo'])">Cancelar</a>
+  </form>
+</section>

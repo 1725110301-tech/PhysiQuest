@@ -1,24 +1,58 @@
-"""Configuración global: carga .env y logger hacia aplicacion.log."""
+"""Configuracion global: .env, logger hacia aplicacion.log, cliente Supabase y hora local."""
 import logging
 import os
+from datetime import datetime, timezone
 
 from dotenv import load_dotenv
-
-load_dotenv()
+from supabase import Client, create_client
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-LOG_FILE = os.path.join(BASE_DIR, "aplicacion.log")
+load_dotenv(os.path.join(BASE_DIR, ".env"))
 
-logger = logging.getLogger("laboratorio")
-logger.setLevel(logging.INFO)
+SUPABASE_URL: str = os.getenv("SUPABASE_URL", "")
+SUPABASE_KEY: str = os.getenv("SUPABASE_KEY", "")
+CLAVE_SECRETA: str = os.getenv("CLAVE_SECRETA", "")
+ZONA_HORARIA: str = os.getenv("ZONA_HORARIA", "America/Mexico_City")
+ENTORNO: str = os.getenv("ENTORNO", "desarrollo").strip().lower()
+COOKIE_SEGURA: bool = os.getenv("COOKIE_SEGURA", "1" if ENTORNO == "produccion" else "0") == "1"
 
-if not logger.handlers:
-    _formato = logging.Formatter("%(asctime)s | %(levelname)s | %(message)s")
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    handlers=[
+        logging.FileHandler(os.path.join(BASE_DIR, "aplicacion.log"), encoding="utf-8"),
+        logging.StreamHandler(),
+    ],
+)
+logger = logging.getLogger(__name__)
 
-    _archivo = logging.FileHandler(LOG_FILE, encoding="utf-8")
-    _archivo.setFormatter(_formato)
-    logger.addHandler(_archivo)
+_cliente: Client | None = None
 
-    _consola = logging.StreamHandler()
-    _consola.setFormatter(_formato)
-    logger.addHandler(_consola)
+
+def get_db() -> Client:
+    """Cliente Supabase (service_role) compartido por los modelos."""
+    global _cliente
+    if _cliente is None:
+        if not SUPABASE_URL or not SUPABASE_KEY:
+            raise RuntimeError("Faltan SUPABASE_URL o SUPABASE_KEY en el archivo .env")
+        _cliente = create_client(SUPABASE_URL, SUPABASE_KEY)
+    return _cliente
+
+
+def validar_configuracion() -> None:
+    """Falla al iniciar si faltan los secretos de servidor necesarios."""
+    valores = (SUPABASE_URL, SUPABASE_KEY, CLAVE_SECRETA)
+    if any(not valor.strip() for valor in valores):
+        raise RuntimeError("Falta configurar SUPABASE_URL, SUPABASE_KEY y CLAVE_SECRETA en el archivo .env")
+    if "TU-PROYECTO" in SUPABASE_URL or "TU_SERVICE_ROLE_KEY" in SUPABASE_KEY or "cambia-esto" in CLAVE_SECRETA:
+        raise RuntimeError("Reemplaza los valores de ejemplo de .env por la configuración real del servidor")
+
+
+def nuevo_cliente() -> Client:
+    """Cliente desechable (para iniciar sesion sin contaminar la sesion del cliente compartido)."""
+    return create_client(SUPABASE_URL, SUPABASE_KEY)
+
+
+def ahora() -> datetime:
+    """Fecha/hora UTC sin zona (las columnas PostgreSQL son TIMESTAMP)."""
+    return datetime.now(timezone.utc).replace(tzinfo=None, microsecond=0)

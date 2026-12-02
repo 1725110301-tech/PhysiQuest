@@ -1,0 +1,17 @@
+$def with (u, activas)
+$var titulo: Practicar
+<h1>Prácticas disponibles</h1>
+$if activas:
+  <section class="rejilla-3">
+  $for a in activas:
+    $ ha = firmar('asignacion', a['id_asignacion'])
+    <article class="tarjeta">
+      <h3>$a['practicas']['nombre']</h3>
+      <p class="sub">$a['grupos']['nombre']</p>
+      <p>Cierra: $fecha_local(a['fecha_limite'])</p>
+      <a class="btn btn-verde btn-sm" href="/simulacion/$ha">Iniciar práctica</a>
+      <a class="btn btn-claro btn-sm" href="/leaderboard/$ha">Ranking</a>
+    </article>
+  </section>
+$else:
+  <p class="vacio">No tienes prácticas activas por ahora.</p>
