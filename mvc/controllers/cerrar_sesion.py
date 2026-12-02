@@ -20,5 +20,8 @@ class CerrarSesion:
             model_sesiones.eliminar(token)
         logger.info("Logout usuario %s", ctx.session.get("id_usuario", "sesión activa"))
         seguridad.borrar_cookie_auth()
-        ctx.session.kill()
+        if getattr(ctx.session, "session_id", None):
+            ctx.session.kill()
+        else:
+            logger.info("Logout sin una sesión web activa para invalidar")
         raise web.seeother("/login")

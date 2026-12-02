@@ -1,9 +1,9 @@
 """Asignaciones: alta, activacion (RF-05) y cierre automatico por fecha limite (RF-13)."""
 import logging
 from datetime import datetime, timezone
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from laboratorio import ahora
+from laboratorio import ZONA_HORARIA, ahora
 from mvc.models.conexion import get_db
 
 logger = logging.getLogger(__name__)
@@ -60,7 +60,11 @@ def crear(id_grupo: int, id_practica: int, fecha_limite: str) -> str:
     except (TypeError, ValueError):
         return "invalido"
     if fecha.tzinfo is None:
-        fecha = fecha.replace(tzinfo=ZoneInfo("America/Mexico_City"))
+        try:
+            fecha = fecha.replace(tzinfo=ZoneInfo(ZONA_HORARIA))
+        except ZoneInfoNotFoundError:
+            logger.exception("No se encuentra la zona horaria %s; instala las dependencias del proyecto", ZONA_HORARIA)
+            return "error"
     fecha = fecha.astimezone(timezone.utc).replace(tzinfo=None)
     if fecha <= ahora():
         return "pasada"

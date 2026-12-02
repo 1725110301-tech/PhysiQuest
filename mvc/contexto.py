@@ -4,7 +4,7 @@ import threading
 import time
 from copy import deepcopy
 from datetime import datetime, timezone
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import web
 
@@ -56,7 +56,7 @@ def fecha_local(valor: str) -> str:
         if fecha.tzinfo is None:
             fecha = fecha.replace(tzinfo=timezone.utc)
         return fecha.astimezone(ZoneInfo(laboratorio.ZONA_HORARIA)).strftime("%d/%m/%Y %H:%M")
-    except (AttributeError, ValueError):
+    except (AttributeError, ValueError, ZoneInfoNotFoundError):
         return str(valor)
 
 

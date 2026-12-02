@@ -18,10 +18,12 @@ class InsertarAsignacion:
         seguridad.exigir_csrf(ctx.session, d.csrf)
         g = grupo_propio(u, valor)
         id_practica = seguridad.verificar("practica", d.id_practica)
-        estado = model_asignaciones.crear(g["id_grupo"], id_practica, d.fecha_limite) if model_practicas.obtener(id_practica) else "invalido"
+        practica = model_practicas.obtener(id_practica) if id_practica is not None else None
+        estado = model_asignaciones.crear(g["id_grupo"], id_practica, d.fecha_limite) if practica else "invalido"
         if estado == "ok":
             ctx.avisar("Práctica asignada. Actívala cuando quieras que el grupo pueda realizarla")
             raise web.seeother("/grupos/ver/" + seguridad.firmar("grupo", g["id_grupo"]))
         msgs = {"existe": "Esa práctica ya está asignada al grupo", "pasada": "La fecha límite debe ser futura",
-                "invalido": "Revisa la práctica y la fecha límite", "error": "No se pudo guardar la asignación"}
+                "invalido": "Revisa la práctica y la fecha límite",
+                "error": "No se pudo guardar. Revisa la zona horaria del servidor e inténtalo de nuevo"}
         return ctx.render.form_asignacion(g, model_practicas.listar(), msgs[estado])
