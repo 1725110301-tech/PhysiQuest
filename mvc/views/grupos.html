@@ -1,37 +1,42 @@
 $def with (u, grupos)
 $var titulo: Grupos
-<h1>Grupos</h1>
-$if u['rol'] == 'docente':
-  <p><a class="btn btn-verde" href="/grupos/insertar">Nuevo grupo</a></p>
-$if u['rol'] == 'alumno':
-  <section class="tarjeta formulario angosto">
-    <h3>Unirme a un grupo</h3>
-    <form method="post" action="/grupos/unirse" class="en-linea">
-      $:campo_csrf()
-      <input name="codigo" required minlength="10" maxlength="10" placeholder="Código de 10 caracteres" style="text-transform:uppercase" aria-label="Código del grupo">
-      <button class="btn btn-verde" type="submit">Unirme</button>
-    </form>
+$if u['rol'] == 'administrador':
+  <section class="admin-page">
+    <header class="admin-page-header">
+      <div><span class="admin-kicker">CENTRO DE CONTROL · AULAS</span><h1>Grupos</h1><p>Supervisa las aulas virtuales, sus responsables y los códigos de acceso.</p></div>
+      <div class="admin-page-actions"><span class="admin-header-count"><strong>$len(grupos)</strong><small>grupos registrados</small></span></div>
+    </header>
+    $if grupos:
+      <section class="admin-group-grid" aria-label="Grupos registrados">
+        $for g in grupos:
+          <article class="admin-group-card" data-admin-search-item><div class="admin-group-card-top"><span class="admin-group-mark">▦</span><span class="admin-group-live"><i></i> Aula virtual</span></div><h2>$g['nombre']</h2><p>Docente responsable</p><strong class="admin-group-teacher">$((g.get('usuarios') or {}).get('nombre', 'Sin docente asignado'))</strong><div class="admin-group-code"><span>CÓDIGO DE ACCESO</span><code>$g['codigo']</code></div><a class="admin-group-open" href="/grupos/ver/$firmar('grupo', g['id_grupo'])">Abrir aula <span>→</span></a></article>
+      </section>
+    $else:
+      <div class="admin-table-card"><div class="admin-empty-state"><span>▦</span><b>Todavía no hay grupos</b><small>Cuando un docente cree un aula, podrás supervisarla desde aquí.</small><a class="admin-button admin-button-primary" href="/docentes/insertar">Registrar docente</a></div></div>
   </section>
-$if grupos:
-  <div class="tabla-scroll"><table>
-    <thead><tr><th>Grupo</th>
-    $if u['rol'] != 'docente':
-      <th>Docente</th>
-    $if u['rol'] == 'docente':
-      <th>Código</th>
-    <th></th></tr></thead>
-    <tbody>
-    $for g in grupos:
-      <tr><td>$g['nombre']</td>
-      $if u['rol'] != 'docente':
-        <td>$g['usuarios']['nombre']</td>
-      $if u['rol'] == 'docente':
-        <td><code>$g['codigo']</code></td>
-      <td class="der">
-      $if u['rol'] != 'alumno':
-        <a class="btn btn-claro btn-sm" href="/grupos/ver/$firmar('grupo', g['id_grupo'])">Ver</a>
-      </td></tr>
-    </tbody>
-  </table></div>
 $else:
-  <p class="vacio">No hay grupos todavía.</p>
+  <h1>Grupos</h1>
+  $if u['rol'] == 'docente':
+    <p><a class="btn btn-verde" href="/grupos/insertar">Nuevo grupo</a></p>
+  $if u['rol'] == 'alumno':
+    <section class="tarjeta formulario angosto"><h3>Unirme a un grupo</h3><form method="post" action="/grupos/unirse" class="en-linea">$:campo_csrf()<input name="codigo" required minlength="10" maxlength="10" placeholder="Código de 10 caracteres" style="text-transform:uppercase" aria-label="Código del grupo"><button class="btn btn-verde" type="submit">Unirme</button></form></section>
+  $if grupos:
+    <div class="tabla-scroll"><table><thead><tr><th>Grupo</th>
+      $if u['rol'] != 'docente':
+        <th>Docente</th>
+      $if u['rol'] == 'docente':
+        <th>Código</th>
+      <th></th></tr></thead><tbody>
+      $for g in grupos:
+        <tr><td>$g['nombre']</td>
+        $if u['rol'] != 'docente':
+          <td>$g['usuarios']['nombre']</td>
+        $if u['rol'] == 'docente':
+          <td><code>$g['codigo']</code></td>
+        <td class="der">
+        $if u['rol'] != 'alumno':
+          <a class="btn btn-claro btn-sm" href="/grupos/ver/$firmar('grupo', g['id_grupo'])">Ver</a>
+        </td></tr>
+    </tbody></table></div>
+  $else:
+    <p class="vacio">No hay grupos todavía.</p>

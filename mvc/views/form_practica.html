@@ -1,20 +1,25 @@
 $def with (datos, errores)
 $var titulo: Agregar práctica
-<section class="tarjeta formulario angosto">
+<section class="admin-form-layout">
+  <a class="admin-back-link" href="/practicas">← Volver al catálogo</a>
+  <div class="admin-form-card">
+  <div class="admin-form-icon">◈</div><span class="admin-kicker">CATÁLOGO · NUEVO SIMULADOR</span>
   <h1>Agregar práctica</h1>
+  <p class="admin-form-intro">Define el nombre y los puntos máximos que podrán obtener los alumnos.</p>
   $if errores.get('general'):
     <div class="aviso aviso-error" role="alert">$errores['general']</div>
-  <form method="post" action="/practicas/insertar" novalidate>
+  <form method="post" action="/practicas/insertar" class="admin-form" novalidate>
     $:campo_csrf()
     <label for="nombre">Nombre</label>
-    <input id="nombre" name="nombre" maxlength="120" value="$datos.get('nombre', '')" class="$('invalido' if errores.get('nombre') else '')">
+    <input id="nombre" name="nombre" maxlength="120" placeholder="Ej. Movimiento rectilíneo" value="$datos.get('nombre', '')" class="$('invalido' if errores.get('nombre') else '')">
     $if errores.get('nombre'):
       <small class="error-campo">$errores['nombre']</small>
     <label for="puntuacion_maxima">Puntuación máxima (XP)</label>
-    <input id="puntuacion_maxima" name="puntuacion_maxima" inputmode="numeric" value="$datos.get('puntuacion_maxima', '')" class="$('invalido' if errores.get('puntuacion_maxima') else '')">
+    <input id="puntuacion_maxima" name="puntuacion_maxima" inputmode="numeric" placeholder="100" value="$datos.get('puntuacion_maxima', '')" class="$('invalido' if errores.get('puntuacion_maxima') else '')">
     $if errores.get('puntuacion_maxima'):
       <small class="error-campo">$errores['puntuacion_maxima']</small>
-    <button class="btn btn-verde btn-block" type="submit">Agregar práctica</button>
+    <button class="admin-button admin-button-primary admin-submit" type="submit">Guardar práctica <span>→</span></button>
   </form>
-  <p class="nota">Las prácticas nuevas necesitan su simulador en <code>static/js/practicas/</code> y registrarse en <code>simulacion.py</code>.</p>
+  <div class="admin-form-help"><span>✦</span><p>La práctica también necesita un simulador funcional registrado en el sistema para que se pueda ejecutar.</p></div>
+  </div>
 </section>

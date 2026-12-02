@@ -1,15 +1,29 @@
 $def with (u, practicas)
 $var titulo: Prácticas
-<h1>Catálogo de prácticas</h1>
 $if u['rol'] == 'administrador':
-  <p><a class="btn btn-verde" href="/practicas/insertar">Agregar práctica</a></p>
-$if practicas:
-  <div class="tabla-scroll"><table>
-    <thead><tr><th>Práctica</th><th>Puntuación máxima (XP)</th></tr></thead>
-    <tbody>
-    $for p in practicas:
-      <tr><td>$p['nombre']</td><td>$p['puntuacion_maxima']</td></tr>
-    </tbody>
-  </table></div>
+  <section class="admin-page">
+    <header class="admin-page-header">
+      <div><span class="admin-kicker">CENTRO DE CONTROL · CONTENIDO</span><h1>Catálogo de prácticas</h1><p>Consulta las experiencias de física disponibles y prepara el catálogo para tus grupos.</p></div>
+      <div class="admin-page-actions"><a class="admin-button admin-button-primary" href="/practicas/insertar"><span>＋</span> Agregar práctica</a></div>
+    </header>
+    <section class="admin-mini-stats" aria-label="Resumen del catálogo"><article><span class="mini-stat-icon mini-practices">◈</span><div><strong>$len(practicas)</strong><small>Prácticas registradas</small></div></article><article><span class="mini-stat-icon mini-active">↗</span><div><strong>UTEC</strong><small>Laboratorio virtual</small></div></article></section>
+    $if practicas:
+      <section class="admin-practice-grid" aria-label="Prácticas disponibles">
+        $for p in practicas:
+          <article class="admin-practice-card"><div class="admin-practice-symbol">◈</div><div class="admin-practice-copy"><span class="admin-practice-label">SIMULADOR DE FÍSICA</span><h2>$p['nombre']</h2><p>Experiencia disponible para asignar a los grupos.</p></div><div class="admin-practice-footer"><span>Recompensa máxima</span><strong>$p['puntuacion_maxima'] <small>XP</small></strong></div></article>
+      </section>
+    $else:
+      <div class="admin-table-card"><div class="admin-empty-state"><span>◈</span><b>El catálogo está vacío</b><small>Agrega la primera práctica para preparar el laboratorio.</small><a class="admin-button admin-button-primary" href="/practicas/insertar">Agregar práctica</a></div></div>
+    <p class="admin-page-note"><span>ⓘ</span> Cada práctica debe tener un simulador registrado para que pueda ejecutarse en el laboratorio.</p>
+  </section>
 $else:
-  <p class="vacio">El catálogo está vacío.</p>
+  <h1>Catálogo de prácticas</h1>
+  $if practicas:
+    <div class="tabla-scroll"><table><thead><tr><th>Práctica</th><th>Puntuación máxima (XP)</th></tr></thead>
+      <tbody>
+      $for p in practicas:
+        <tr><td>$p['nombre']</td><td>$p['puntuacion_maxima']</td></tr>
+      </tbody>
+    </table></div>
+  $else:
+    <p class="vacio">El catálogo está vacío.</p>

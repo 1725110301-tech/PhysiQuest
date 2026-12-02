@@ -10,6 +10,8 @@ $ aviso = flash()
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/css/style.css">
+$if rol == 'administrador':
+  <link rel="stylesheet" href="/static/css/admin.css">
 $:content.get('extra_head', '')
 </head>
 <body>
@@ -50,5 +52,7 @@ $:content.get('extra_head', '')
   $:content
 </main>
 <footer class="footer">Universidad Tecnológica de Tulancingo · Ingeniería de Software · Laboratorio Virtual de Física</footer>
+$if rol == 'administrador':
+  <script src="/static/js/admin.js" defer></script>
 </body>
 </html>

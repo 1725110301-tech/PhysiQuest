@@ -1,15 +1,22 @@
 $def with (rol, error)
 $var titulo: Registrar $rol
-<section class="tarjeta formulario angosto">
-  <h1>Registrar $rol</h1>
-  $if error:
-    <div class="aviso aviso-error" role="alert">$error</div>
-  <form method="post" action="/${rol}s/insertar">
-    $:campo_csrf()
-    <label for="nombre">Nombre completo</label>
-    <input id="nombre" name="nombre" required maxlength="100">
-    <label for="correo">Correo</label>
-    <input id="correo" name="correo" type="email" required maxlength="120">
-    <button class="btn btn-verde btn-block" type="submit">Registrar $rol</button>
-  </form>
+<section class="admin-form-layout">
+  <a class="admin-back-link" href="/usuarios">← Volver al directorio</a>
+  <div class="admin-form-card">
+    <div class="admin-form-icon">$('♙' if rol == 'docente' else '◎')</div>
+    <span class="admin-kicker">NUEVA CUENTA · $(rol.upper())</span>
+    <h1>Registrar $rol</h1>
+    <p class="admin-form-intro">Captura los datos para dar acceso al laboratorio. Se generará una contraseña temporal al guardar.</p>
+    $if error:
+      <div class="aviso aviso-error" role="alert">$error</div>
+    <form method="post" action="/${rol}s/insertar" class="admin-form">
+      $:campo_csrf()
+      <label for="nombre">Nombre completo</label>
+      <input id="nombre" name="nombre" required maxlength="100" autocomplete="name" placeholder="Ej. Andrea Martínez">
+      <label for="correo">Correo institucional</label>
+      <input id="correo" name="correo" type="email" required maxlength="120" autocomplete="email" placeholder="nombre@institucion.edu.mx">
+      <button class="admin-button admin-button-primary admin-submit" type="submit">Crear cuenta <span>→</span></button>
+    </form>
+    <div class="admin-form-help"><span>✦</span><p>La contraseña temporal aparecerá una sola vez después del registro. Compártela de forma segura con la persona.</p></div>
+  </div>
 </section>

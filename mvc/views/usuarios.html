@@ -1,16 +1,48 @@
 $def with (usuarios, id_actual, error)
 $var titulo: Usuarios
-<section class="seccion-cabecera"><div><p class="eyebrow">Administración</p><h1>Usuarios</h1><p>Activa o desactiva cuentas sin borrar su historial.</p></div></section>
-$if error:
-  <div class="aviso aviso-error" role="alert">$error</div>
-<div class="tabla-contenedor"><table><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acción</th></tr></thead><tbody>
-$for usuario in usuarios:
-  <tr><td>$usuario['nombre']</td><td>$usuario['correo']</td><td>$usuario['rol']</td><td>$('Activo' if usuario['activo'] else 'Inactivo')</td><td>
-  $if usuario['id_usuario'] != id_actual:
-    <form method="post" action="/usuarios"><input type="hidden" name="usuario" value="$(firmar('usuario', usuario['id_usuario']))">$:campo_csrf()<button class="btn btn-claro btn-sm" type="submit">$('Desactivar' if usuario['activo'] else 'Activar')</button></form>
-  $else:
-    <span>Cuenta actual</span>
-  </td></tr>
-$if not usuarios:
-  <tr><td colspan="5">No hay usuarios registrados.</td></tr>
-</tbody></table></div>
+$ activos = len([usuario for usuario in usuarios if usuario['activo']])
+<section class="admin-page">
+  <header class="admin-page-header">
+    <div><span class="admin-kicker">CENTRO DE CONTROL · PERSONAS</span><h1>Usuarios</h1><p>Administra las cuentas, revisa sus roles y controla el acceso al laboratorio.</p></div>
+    <div class="admin-page-actions"><a class="admin-button admin-button-primary" href="/alumnos/insertar"><span>＋</span> Registrar alumno</a><a class="admin-button admin-button-light" href="/docentes/insertar">＋ Docente</a></div>
+  </header>
+  $if error:
+    <div class="aviso aviso-error" role="alert">$error</div>
+  <section class="admin-mini-stats" aria-label="Resumen de cuentas">
+    <article><span class="mini-stat-icon mini-users">◎</span><div><strong>$len(usuarios)</strong><small>Cuentas registradas</small></div></article>
+    <article><span class="mini-stat-icon mini-active">✓</span><div><strong>$activos</strong><small>Con acceso activo</small></div></article>
+    <article><span class="mini-stat-icon mini-inactive">Ⅱ</span><div><strong>$(len(usuarios) - activos)</strong><small>Cuentas pausadas</small></div></article>
+  </section>
+  <section class="admin-table-card">
+    <div class="admin-list-toolbar">
+      <div><span class="admin-kicker">DIRECTORIO</span><h2>Directorio de usuarios</h2><p>Busca por nombre o correo y combina los filtros.</p></div>
+      <label class="admin-search"><span aria-hidden="true">⌕</span><input type="search" placeholder="Buscar usuario…" aria-label="Buscar usuario" data-admin-search></label>
+    </div>
+    <div class="admin-filter-row">
+      <label>Rol<select data-admin-role><option value="">Todos los roles</option><option value="alumno">Alumno</option><option value="docente">Docente</option><option value="administrador">Administrador</option></select></label>
+      <label>Estado<select data-admin-status><option value="">Todos los estados</option><option value="activo">Activo</option><option value="inactivo">Inactivo</option></select></label>
+      <span class="admin-result-count" data-admin-count>$len(usuarios) cuentas</span>
+    </div>
+    <div class="admin-table-scroll"><table class="admin-table" data-admin-table>
+      <thead><tr><th>Persona</th><th>Rol</th><th>Estado</th><th class="admin-action-column">Acceso</th></tr></thead>
+      <tbody>
+      $for usuario in usuarios:
+        <tr data-role="$usuario['rol']" data-status="$('activo' if usuario['activo'] else 'inactivo')">
+          <td><div class="admin-person"><span class="admin-person-avatar">◎</span><span><strong>$usuario['nombre']</strong><small>$usuario['correo']</small></span></div></td>
+          <td><span class="admin-role-tag role-$usuario['rol']">$usuario['rol'].capitalize()</span></td>
+          <td><span class="admin-state-tag $('state-on' if usuario['activo'] else 'state-off')"><i></i>$('Activo' if usuario['activo'] else 'Inactivo')</span></td>
+          <td class="admin-action-column">
+          $if usuario['id_usuario'] != id_actual:
+            <form method="post" action="/usuarios" class="admin-inline-form"><input type="hidden" name="usuario" value="$(firmar('usuario', usuario['id_usuario']))">$:campo_csrf()<button class="admin-button admin-button-small $('admin-button-pause' if usuario['activo'] else 'admin-button-resume')" type="submit">$('Desactivar' if usuario['activo'] else 'Activar')</button></form>
+          $else:
+            <span class="admin-current-account">Tu cuenta</span>
+          </td>
+        </tr>
+      $if not usuarios:
+        <tr><td colspan="4"><div class="admin-empty-state"><span>◎</span><b>Aún no hay cuentas</b><small>Registra a una persona para comenzar.</small></div></td></tr>
+      </tbody>
+    </table></div>
+    <div class="admin-filter-empty" data-admin-empty hidden><b>No encontramos coincidencias</b><span>Prueba con otro nombre o cambia los filtros.</span></div>
+  </section>
+  <p class="admin-page-note"><span>ⓘ</span> Desactivar conserva el historial y evita que esa cuenta vuelva a iniciar sesión.</p>
+</section>

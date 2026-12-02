@@ -1,11 +1,16 @@
 $def with (g)
 $var titulo: Eliminar grupo
-<section class="tarjeta formulario angosto">
-  <h1>Eliminar grupo</h1>
-  <p>Vas a eliminar <strong>$g['nombre']</strong> junto con sus asignaciones, intentos y la lista de alumnos. Las cuentas de los alumnos no se borran.</p>
-  <form method="post" action="/grupos/borrar/$firmar('grupo', g['id_grupo'])" class="en-linea">
-    $:campo_csrf()
-    <button class="btn btn-peligro" type="submit">Eliminar</button>
-    <a class="btn btn-claro" href="/grupos/ver/$firmar('grupo', g['id_grupo'])">Cancelar</a>
-  </form>
+<section class="admin-confirm-layout">
+  <div class="admin-confirm-card">
+    <a class="admin-back-link" href="/grupos/ver/$firmar('grupo', g['id_grupo'])">← Volver al grupo</a>
+    <div class="admin-danger-icon">!</div><span class="admin-kicker">ACCIÓN IRREVERSIBLE</span>
+    <h1>Eliminar “$g['nombre']”</h1>
+    <p>Se eliminarán las asignaciones, los intentos y la lista de alumnos de esta aula. Las cuentas personales de los alumnos permanecerán activas.</p>
+    <div class="admin-delete-summary"><span>Se eliminará</span><strong>El grupo y su historial académico asociado</strong></div>
+    <form method="post" action="/grupos/borrar/$firmar('grupo', g['id_grupo'])" class="admin-confirm-actions">
+      $:campo_csrf()
+      <button class="admin-button admin-button-danger" type="submit">Sí, eliminar grupo</button>
+      <a class="admin-button admin-button-light" href="/grupos/ver/$firmar('grupo', g['id_grupo'])">Cancelar</a>
+    </form>
+  </div>
 </section>
