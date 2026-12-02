@@ -48,6 +48,12 @@ def de_alumno(id_alumno: int) -> list[dict]:
             .order("fecha_limite").execute().data)
 
 
+def todas() -> list[dict]:
+    """Lista asignaciones del sistema; también cierra las que ya vencieron."""
+    cerrar_vencidas()
+    return get_db().table("asignaciones").select(_SEL).order("fecha_limite").execute().data
+
+
 def crear(id_grupo: int, id_practica: int, fecha_limite: str) -> str:
     try:
         fecha = datetime.fromisoformat(fecha_limite)
