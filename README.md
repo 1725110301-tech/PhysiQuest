@@ -42,7 +42,7 @@ El runtime se declara como Python 3.12. Las sesiones de web.py se mantienen en m
 | `/simulacion/<asignacion:hash>`, `/api/intentos` | Laboratorio y registro de intentos | Alumno |
 | `/leaderboard/<asignacion:hash>`, `/historial` | Clasificación e historial propio | Sesión según rol |
 
-Los cambios de datos usan POST y token CSRF. Los ids de recursos en rutas y formularios están firmados con HMAC-SHA256 y tipo de entidad.
+Los cambios de datos usan POST y un token CSRF de doble envío firmado con HMAC, en una cookie `HttpOnly` y `SameSite=Lax`. Los ids de recursos en rutas y formularios están firmados con HMAC-SHA256 y tipo de entidad.
 
 ## Estructura
 

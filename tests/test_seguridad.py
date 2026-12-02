@@ -45,8 +45,18 @@ def test_validacion_compara_hash_en_tiempo_constante(monkeypatch):
 
 def test_csrf_invalido_rechaza_solicitud(monkeypatch):
     monkeypatch.setattr(web, "ctx", type("Contexto", (), {"path": "/cambio"})())
+    monkeypatch.setattr(web, "cookies", lambda: {})
     with pytest.raises(web.Forbidden):
         seguridad.exigir_csrf({"csrf": "esperado"}, "incorrecto")
+
+
+def test_token_csrf_firmado_se_valida_con_cookie(monkeypatch):
+    monkeypatch.setattr(web, "cookies", lambda: {})
+    monkeypatch.setattr(web, "setcookie", lambda *args, **kwargs: None)
+    token = seguridad.csrf_token({})
+    monkeypatch.setattr(web, "cookies", lambda: {"lab_csrf": token})
+    assert seguridad.csrf_valido(token)
+    assert not seguridad.csrf_valido(token + "x")
 
 
 def test_contrasena_generada_tiene_ocho_caracteres_sin_ambiguos():

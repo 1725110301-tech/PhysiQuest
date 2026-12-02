@@ -78,16 +78,43 @@ _fallos: dict[str, list[float]] = {}
 
 
 def csrf_token(session) -> str:
-    if not session.get("csrf"):
-        session["csrf"] = secrets.token_hex(16)
-    return session["csrf"]
+    """Genera un token CSRF firmado y lo guarda en una cookie de mismo sitio."""
+    cookie = web.cookies().get("lab_csrf", "")
+    if not _csrf_firmado_valido(cookie):
+        nonce = secrets.token_hex(32)
+        firma = hmac.new(laboratorio.CLAVE_SECRETA.encode(), f"csrf:{nonce}".encode(), hashlib.sha256).hexdigest()
+        cookie = f"{nonce}.{firma}"
+    session["csrf"] = cookie
+    web.setcookie("lab_csrf", cookie, httponly=True, secure=laboratorio.COOKIE_SEGURA,
+                  samesite="Lax", path="/")
+    return cookie
+
+
+def _csrf_firmado_valido(token: str) -> bool:
+    """Comprueba que el token CSRF fue firmado por esta aplicación."""
+    try:
+        nonce, firma = token.split(".", 1)
+        if not re.fullmatch(r"[0-9a-f]{64}", nonce):
+            return False
+        esperado = hmac.new(laboratorio.CLAVE_SECRETA.encode(), f"csrf:{nonce}".encode(), hashlib.sha256).hexdigest()
+        return hmac.compare_digest(firma, esperado)
+    except (AttributeError, ValueError):
+        return False
+
+
+def csrf_valido(recibido: str | None) -> bool:
+    """Valida el token del formulario contra la cookie CSRF firmada."""
+    cookie = web.cookies().get("lab_csrf", "")
+    return bool(recibido and cookie and hmac.compare_digest(str(recibido), cookie)
+                and _csrf_firmado_valido(cookie))
 
 
 def exigir_csrf(session, recibido: str | None) -> None:
-    esperado = session.get("csrf") or ""
-    if not recibido or not esperado or not hmac.compare_digest(str(recibido), esperado):
-        logger.warning("E-CSRF-01 Solicitud rechazada en %s", web.ctx.get("path", "desconocida"))
+    if not csrf_valido(recibido):
+        logger.warning("E-CSRF-01 Solicitud rechazada en %s (campo=%s, cookie=%s)",
+                       web.ctx.get("path", "desconocida"), bool(recibido), bool(web.cookies().get("lab_csrf")))
         raise web.Forbidden("Solicitud no válida")
+    session["csrf"] = str(recibido)
 
 def login_bloqueado(clave: str, maximo: int = 5, ventana: int = 600) -> bool:
     ahora_ = time.time()

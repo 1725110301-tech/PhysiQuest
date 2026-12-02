@@ -25,7 +25,7 @@ class ApiIntentos:
             return _json(403, {"ok": False, "mensaje": "No autorizado"})
         if "application/json" not in web.ctx.env.get("CONTENT_TYPE", ""):
             return _json(400, {"ok": False, "mensaje": "Intento inválido"})
-        if web.ctx.env.get("HTTP_X_CSRF_TOKEN") != ctx.session.get("csrf"):
+        if not seguridad.csrf_valido(web.ctx.env.get("HTTP_X_CSRF_TOKEN")):
             return _json(403, {"ok": False, "mensaje": "No autorizado"})
         try:
             datos = json.loads(web.data() or b"{}")
