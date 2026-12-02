@@ -25,6 +25,13 @@ def por_correo(correo: str) -> dict | None:
     return r.data[0] if r.data else None
 
 
+def por_id(id_usuario: int) -> dict | None:
+    """Busca los datos de una cuenta por su id interno."""
+    r = (get_db().table("usuarios").select("id_usuario,nombre,correo,rol,activo")
+         .eq("id_usuario", id_usuario).limit(1).execute())
+    return r.data[0] if r.data else None
+
+
 def autenticar(correo: str, password: str) -> tuple[dict, str] | None:
     """RF-06. Devuelve (usuario, token) o None. Un solo mensaje de error para todos los casos."""
     try:

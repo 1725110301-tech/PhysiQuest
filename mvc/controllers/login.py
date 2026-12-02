@@ -29,6 +29,7 @@ class Login:
         usuario, token = res
         seguridad.login_ok(clave)
         model_sesiones.registrar(token, usuario["id_usuario"])
+        seguridad.guardar_cookie_auth(token)
         ctx.session.update({"token": token, "id_usuario": usuario["id_usuario"],
                             "nombre": usuario["nombre"], "rol": usuario["rol"]})
         logger.info("Login: %s (%s)", usuario["correo"], usuario["rol"])

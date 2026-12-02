@@ -7,7 +7,7 @@ import re
 import web
 
 import laboratorio
-from mvc.models import model_sesiones
+from mvc.models import model_sesiones, model_usuarios
 
 logger = logging.getLogger(__name__)
 _PATRON = re.compile(r"^(\d{1,9}):([0-9a-f]{64})$")
@@ -44,19 +44,38 @@ def validar(tipo: str, valor: str) -> int | None:
 
 
 def usuario_actual(session) -> dict | None:
-    """RNT01: sesion de web.py + token vigente en sesiones_abiertas."""
+    """RNT01: valida el token en cookie y recupera su identidad en Supabase."""
     try:
-        token = session.get("token")
-        id_usuario = session.get("id_usuario")
-        if not token or not id_usuario:
+        token = web.cookies().get("lab_auth") or session.get("token")
+        if not token:
             return None
-        if not model_sesiones.token_vigente(token, id_usuario):
-            session.kill()
+        id_usuario = model_sesiones.id_usuario_por_token(token)
+        if not id_usuario:
+            borrar_cookie_auth()
             return None
-        return {"id_usuario": id_usuario, "nombre": session.get("nombre"), "rol": session.get("rol")}
+        usuario = model_usuarios.por_id(id_usuario)
+        if not usuario or not usuario["activo"]:
+            model_sesiones.eliminar(token)
+            borrar_cookie_auth()
+            return None
+        session.update({"token": token, "id_usuario": id_usuario,
+                        "nombre": usuario["nombre"], "rol": usuario["rol"]})
+        return {"id_usuario": id_usuario, "nombre": usuario["nombre"], "rol": usuario["rol"]}
     except Exception:
         logger.exception("Error validando sesion")
         return None
+
+
+def guardar_cookie_auth(token: str) -> None:
+    """Entrega el token JWT como cookie de autenticación protegida."""
+    web.setcookie("lab_auth", token, httponly=True, secure=laboratorio.COOKIE_SEGURA,
+                  samesite="Lax", path="/")
+
+
+def borrar_cookie_auth() -> None:
+    """Expira la cookie de autenticación al cerrar o invalidar la sesión."""
+    web.setcookie("lab_auth", "", expires=-1, httponly=True,
+                  secure=laboratorio.COOKIE_SEGURA, samesite="Lax", path="/")
 
 
 def exigir(session, *roles: str) -> dict:

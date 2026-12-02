@@ -59,7 +59,7 @@ Matter.js 0.19.0 y PixiJS 7.4.2 están en `static/vendor/` para cargar las simul
 
 ## Seguridad y códigos de error
 
-RNT01 comprueba la cookie y el token de `sesiones_abiertas` en rutas protegidas. RNT02 valida firma y tipo de entidad antes de consultar el modelo. RNT03 aplica rol y propiedad de grupo. RNT04 verifica pertenencia, vigencia, estado activo y XP entero dentro del máximo. Las fechas de negocio se comparan con UTC. Las salidas de las plantillas se escapan por Templetor; no se imprime la llave de servicio ni tokens completos.
+RNT01 comprueba la cookie HttpOnly `lab_auth` y reconstruye al usuario desde el token vigente de `sesiones_abiertas` en rutas protegidas. RNT02 valida firma y tipo de entidad antes de consultar el modelo. RNT03 aplica rol y propiedad de grupo. RNT04 verifica pertenencia, vigencia, estado activo y XP entero dentro del máximo. Las fechas de negocio se comparan con UTC. Las salidas de las plantillas se escapan por Templetor; no se imprime la llave de servicio ni tokens completos.
 
 | Código | Significado |
 |---|---|

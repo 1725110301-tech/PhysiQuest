@@ -20,6 +20,17 @@ def token_vigente(token: str, id_usuario: int) -> bool:
         return False
 
 
+def id_usuario_por_token(token: str) -> int | None:
+    """Recupera la identidad asociada a un token de sesión activo."""
+    try:
+        r = (get_db().table("sesiones_abiertas").select("id_usuario")
+             .eq("token", token).limit(1).execute())
+        return int(r.data[0]["id_usuario"]) if r.data else None
+    except Exception:
+        logger.exception("E-SESION-01 Error consultando la sesión activa")
+        return None
+
+
 def eliminar(token: str) -> None:
     try:
         get_db().table("sesiones_abiertas").delete().eq("token", token).execute()

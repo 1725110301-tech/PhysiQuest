@@ -15,9 +15,10 @@ class CerrarSesion:
 
     def POST(self):
         seguridad.exigir_csrf(ctx.session, web.input(csrf="").csrf)  # RF-20
-        token = ctx.session.get("token")
+        token = web.cookies().get("lab_auth") or ctx.session.get("token")
         if token:
             model_sesiones.eliminar(token)
-        logger.info("Logout usuario %s", ctx.session.get("id_usuario"))
+        logger.info("Logout usuario %s", ctx.session.get("id_usuario", "sesión activa"))
+        seguridad.borrar_cookie_auth()
         ctx.session.kill()
         raise web.seeother("/login")
