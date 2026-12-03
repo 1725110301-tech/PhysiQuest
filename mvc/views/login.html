@@ -1,15 +1,50 @@
 $def with (error)
-$var titulo: Iniciar sesión
-<section class="tarjeta formulario angosto">
-  <h1>Iniciar sesión</h1>
-  $if error:
-    <div class="aviso aviso-error" role="alert">$error</div>
-  <form method="post" action="/login" autocomplete="on">
+$var titulo: Iniciar sesión · Laboratorio Virtual de Física
+$var body_class: login-body
+$var main_class: login-main
+$var extra_head: <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/static/css/login.css"><script src="/static/js/login.js" defer></script>
+<section class="login-shell" aria-labelledby="login-title">
+  <span class="login-tape" aria-hidden="true"></span>
+  <span class="login-stamp"><span aria-hidden="true">✓</span> ACCESO LAB</span>
+  <div class="login-card-head">
+    <span class="login-station"><i></i> ESTACIÓN DE ACCESO · UTEC</span>
+    <h1 id="login-title">Entrar al laboratorio</h1>
+    <p>Inicia sesión para guardar tus prácticas simuladas, bitácoras y puntos de experiencia (XP).</p>
+  </div>
+
+  <form id="login-form" class="login-form" method="post" action="/login" autocomplete="on">
     $:campo_csrf()
-    <label for="correo">Correo</label>
-    <input id="correo" name="correo" type="email" required maxlength="120" autocomplete="username">
-    <label for="password">Contraseña</label>
-    <input id="password" name="password" type="password" required maxlength="128" autocomplete="current-password">
-    <button class="btn btn-verde btn-block" type="submit">Iniciar sesión</button>
+    <div class="login-field">
+      <label for="correo">Correo registrado</label>
+      <div class="login-input-wrap">
+        <span class="login-field-icon" aria-hidden="true">@</span>
+        <input id="correo" name="correo" type="email" required maxlength="120" autocomplete="username" placeholder="tu.correo@utec.edu.mx" autofocus>
+      </div>
+    </div>
+
+    <div class="login-field">
+      <label for="password">Contraseña</label>
+      <div class="login-input-wrap">
+        <span class="login-field-icon" aria-hidden="true">⌑</span>
+        <input id="password" name="password" type="password" required maxlength="128" autocomplete="current-password" placeholder="Tu contraseña del laboratorio">
+        <button type="button" id="toggle-password" class="login-toggle-password" aria-label="Mostrar contraseña" aria-pressed="false">Mostrar</button>
+      </div>
+    </div>
+
+    <div class="login-help-row">
+      <span class="login-account-note"><i></i> Acceso asignado por tu docente o administración</span>
+      <button type="button" id="forgot-btn" class="login-forgot" aria-expanded="false" aria-controls="forgot-help">¿Olvidaste tu contraseña?</button>
+    </div>
+    <div id="forgot-help" class="login-forgot-help" hidden role="status">Solicita el restablecimiento a tu docente de Física o al administrador del laboratorio.</div>
+
+    $if error:
+      <div class="login-feedback" role="alert">$error</div>
+
+    <button type="submit" class="login-submit">Entrar al laboratorio <span aria-hidden="true">→</span></button>
   </form>
+
+  <div class="login-divider"><span></span><b>ACCESO INSTITUCIONAL</b><span></span></div>
+  <div class="login-institution"><span class="login-institution-icon" aria-hidden="true">⌂</span><p>Usa el correo y la contraseña que te asignaron en UTEC.<br><small>Si aún no tienes acceso, pide tu alta a tu profe o en Control Escolar.</small></p></div>
 </section>
+
+<p class="login-margin-note"><span aria-hidden="true">↗</span> Tip: usa el correo registrado para entrar directo a tus prácticas.</p>

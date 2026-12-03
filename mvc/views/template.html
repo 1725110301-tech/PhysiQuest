@@ -15,43 +15,56 @@ $if rol == 'administrador':
 $:content.get('extra_head', '')
 </head>
 <body class="$content.get('body_class', '')">
-<header class="navbar">
-  <div class="navbar-in">
-    <a class="marca" href="/"><span class="marca-logo">UTEC</span><span class="marca-txt">Laboratorio Virtual de Física</span></a>
-    <input type="checkbox" id="menu-toggle" class="menu-toggle" aria-label="Abrir menú">
-    <label for="menu-toggle" class="menu-btn" aria-hidden="true"><span></span><span></span><span></span></label>
-    <nav class="menu">
-      $if rol:
-        <a href="/dashboard">Inicio</a>
-        $if rol == 'administrador':
-          <a href="/usuarios">Usuarios</a>
-          <a href="/alumnos/insertar">Registrar alumno</a>
-          <a href="/docentes/insertar">Registrar docente</a>
-          <a href="/practicas">Prácticas</a>
-          <a href="/grupos">Grupos</a>
-        $elif rol == 'docente':
-          <a href="/grupos">Mis grupos</a>
-          <a href="/asignaciones">Asignaciones</a>
-          <a href="/practicas">Prácticas</a>
+$if content.get('body_class', '') == 'login-body':
+  <header class="navbar login-navbar">
+    <div class="login-navbar-inner">
+      <a class="login-brand" href="/" aria-label="UTEC Tulancingo, Laboratorio Virtual de Física">
+        <span class="login-brand-mark">U</span><span><small>UTEC TULANCINGO</small><strong>Laboratorio Virtual de Física</strong></span>
+      </a>
+      <a href="/" class="login-back"><span aria-hidden="true">←</span> Volver a la portada</a>
+    </div>
+  </header>
+$else:
+  <header class="navbar">
+    <div class="navbar-in">
+      <a class="marca" href="/"><span class="marca-logo">UTEC</span><span class="marca-txt">Laboratorio Virtual de Física</span></a>
+      <input type="checkbox" id="menu-toggle" class="menu-toggle" aria-label="Abrir menú">
+      <label for="menu-toggle" class="menu-btn" aria-hidden="true"><span></span><span></span><span></span></label>
+      <nav class="menu">
+        $if rol:
+          <a href="/dashboard">Inicio</a>
+          $if rol == 'administrador':
+            <a href="/usuarios">Usuarios</a>
+            <a href="/alumnos/insertar">Registrar alumno</a>
+            <a href="/docentes/insertar">Registrar docente</a>
+            <a href="/practicas">Prácticas</a>
+            <a href="/grupos">Grupos</a>
+          $elif rol == 'docente':
+            <a href="/grupos">Mis grupos</a>
+            <a href="/asignaciones">Asignaciones</a>
+            <a href="/practicas">Prácticas</a>
+          $else:
+            <a href="/grupos">Mis grupos</a>
+            <a href="/asignaciones">Practicar</a>
+            <a href="/historial">Mi historial</a>
+          <form method="post" action="/cerrar_sesion" class="form-salir">
+            $:campo_csrf()
+            <button type="submit" class="btn btn-claro btn-sm">Cerrar sesión</button>
+          </form>
         $else:
-          <a href="/grupos">Mis grupos</a>
-          <a href="/asignaciones">Practicar</a>
-          <a href="/historial">Mi historial</a>
-        <form method="post" action="/cerrar_sesion" class="form-salir">
-          $:campo_csrf()
-          <button type="submit" class="btn btn-claro btn-sm">Cerrar sesión</button>
-        </form>
-      $else:
-        <a href="/login" class="btn btn-verde btn-sm">Iniciar sesión</a>
-    </nav>
-  </div>
-</header>
-<main class="contenedor">
+          <a href="/login" class="btn btn-verde btn-sm">Iniciar sesión</a>
+      </nav>
+    </div>
+  </header>
+<main class="contenedor $content.get('main_class', '')">
   $if aviso:
     <div class="aviso aviso-$aviso['tipo']" role="status">$aviso['texto']</div>
   $:content
 </main>
-<footer class="footer">Universidad Tecnológica de Tulancingo · Ingeniería de Software · Laboratorio Virtual de Física</footer>
+$if content.get('body_class', '') == 'login-body':
+  <footer class="login-footer"><div><span>UTEC TULANCINGO</span><span>División de Ingenierías · Cuaderno de Prácticas Digitales</span></div><div><span>LABORATORIO VIRTUAL</span><span>g = 9.81 m/s²</span></div></footer>
+$else:
+  <footer class="footer">Universidad Tecnológica de Tulancingo · Ingeniería de Software · Laboratorio Virtual de Física</footer>
 $if rol == 'administrador':
   <script src="/static/js/admin.js" defer></script>
 </body>
