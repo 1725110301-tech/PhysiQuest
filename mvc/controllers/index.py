@@ -1,34 +1,23 @@
-"""Portada pública del laboratorio con catálogo y ranking por asignación."""
+"""Portada y ranking institucional público."""
 import seguridad
 from mvc import contexto as ctx
-from mvc.models import model_asignaciones, model_intentos, model_practicas
+from mvc.models import model_practicas, model_ranking
+from mvc.simuladores import SIMULADORES, clave_simulador
+
 
 class Index:
     def GET(self):
         usuario = seguridad.usuario_actual(ctx.session)
         practicas = model_practicas.listar()
-        rankings = []
+        descripciones = {sim["clave"]: sim["descripcion"] for sim in SIMULADORES}
+        for posicion, practica in enumerate(practicas, 1):
+            clave = clave_simulador(practica["nombre"])
+            practica["simulador"] = clave
+            practica["descripcion"] = descripciones.get(
+                clave, "Explora el modelo, modifica sus variables y observa el resultado.")
+            practica["numero"] = f"{posicion:02d}"
 
-        # Los puntajes solo se consultan después de identificar al usuario. Cada
-        # rol ve los grupos que ya tiene permitidos en el resto del sistema.
-        if usuario:
-            rol = usuario["rol"]
-            if rol == "administrador":
-                asignaciones = model_asignaciones.todas()
-            elif rol == "docente":
-                asignaciones = model_asignaciones.de_docente(usuario["id_usuario"])
-            else:
-                asignaciones = model_asignaciones.de_alumno(usuario["id_usuario"])
-
-            for asignacion in reversed(asignaciones[-8:]):
-                grupo = asignacion.get("grupos") or {}
-                practica = asignacion.get("practicas") or {}
-                rankings.append({
-                    "id": asignacion["id_asignacion"],
-                    "grupo": grupo.get("nombre", "Grupo"),
-                    "practica": practica.get("nombre", "Práctica"),
-                    "maximo": practica.get("puntuacion_maxima", 0),
-                    "filas": model_intentos.leaderboard(asignacion["id_asignacion"]),
-                })
-
-        return ctx.render.index(usuario, practicas, rankings)
+        # El ranking es institucional y se calcula también para visitantes. No
+        # usa la identidad de sesión; la portada pública comparte el marcador.
+        ranking = model_ranking.institucional()
+        return ctx.render.index(usuario, practicas, ranking)

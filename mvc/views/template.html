@@ -14,7 +14,7 @@ $if rol == 'administrador':
   <link rel="stylesheet" href="/static/css/admin.css">
 $:content.get('extra_head', '')
 </head>
-<body>
+<body class="$content.get('body_class', '')">
 <header class="navbar">
   <div class="navbar-in">
     <a class="marca" href="/"><span class="marca-logo">UTEC</span><span class="marca-txt">Laboratorio Virtual de Física</span></a>
