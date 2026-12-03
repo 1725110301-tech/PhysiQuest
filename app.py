@@ -52,7 +52,6 @@ def _error_interno():
 
 app.notfound = _no_encontrado
 app.internalerror = _error_interno
-wsgiapp = app.wsgifunc()
-
+wsgiapp = app.wsgifunc(web.httpserver.StaticMiddleware)
 if __name__ == "__main__":
     app.run()
