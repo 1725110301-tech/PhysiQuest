@@ -3,17 +3,17 @@ $var titulo: Laboratorio Virtual de Física · UTEC
 $var body_class: landing-body
 $var extra_head: <link rel="stylesheet" href="/static/css/landing.css">
 <div class="landing-page">
-  <nav class="landing-tabs" aria-label="Secciones del laboratorio">
-    <a href="#practicas">Prácticas disponibles</a>
-    <a href="#como-funciona">Cómo funciona</a>
-    <a class="landing-ranking-tab" href="#ranking">✳ Ranking general institucional</a>
-    $if usuario:
-      <a class="landing-tab-action" href="/dashboard">Ir a mi panel <span>↗</span></a>
-    $else:
-      <a class="landing-tab-action" href="/login">Entrar <span>↗</span></a>
-  </nav>
+  <div class="landing-subnav-shell">
+    <nav class="landing-tabs" id="landing-tabs" aria-label="Vistas del laboratorio">
+      <span class="landing-view-label">VISTA:</span>
+      <a href="#practicas" data-landing-tab="practicas"><span class="landing-tab-icon" aria-hidden="true">⌘</span> Prácticas disponibles</a>
+      <a href="#como-funciona" data-landing-tab="como-funciona"><span class="landing-tab-icon" aria-hidden="true">?</span> Cómo funciona</a>
+      <a class="landing-ranking-tab is-active" href="#ranking-general" data-landing-tab="ranking-general" aria-current="location"><span class="landing-tab-icon" aria-hidden="true">♜</span> Ranking general institucional</a>
+      <span class="landing-view-meta"><i></i> $ranking['total_alumnos'] participantes · $ranking['total_grupos'] grupos</span>
+    </nav>
+  </div>
 
-  <section class="landing-hero" aria-labelledby="landing-title">
+  <section class="landing-hero" id="hero" aria-labelledby="landing-title">
     <div class="landing-copy">
       <p class="landing-term"><span>✳</span> FÍSICA I · LABORATORIO VIRTUAL</p>
       <h1 id="landing-title">Lanza. Mide.<br><em>Repite.</em></h1>
@@ -27,7 +27,7 @@ $var extra_head: <link rel="stylesheet" href="/static/css/landing.css">
           <a class="landing-button landing-button-green" href="/login">Entrar al laboratorio</a>
         <a class="landing-button landing-button-outline" href="#ranking">Ver ranking general <span>↗</span></a>
       </div>
-      <p class="landing-note"><span>↗</span> Calibrado con gravedad local de Tulancingo: <b>g ≈ 9.81 m/s²</b></p>
+      <p class="landing-note"><span>↗</span> Gravedad de referencia de los simuladores: <b>g = 9.81 m/s²</b></p>
     </div>
     <div class="landing-visual">
       <img src="/static/img/aula-laboratorio.jpg" alt="Estudiantes analizando los resultados de una práctica" class="landing-photo">
@@ -49,7 +49,7 @@ $var extra_head: <link rel="stylesheet" href="/static/css/landing.css">
     </div>
   </section>
 
-  <section class="landing-ranking" id="ranking" aria-labelledby="ranking-title">
+  <section class="landing-ranking" id="ranking-general" aria-labelledby="ranking-title">
     <div class="ranking-banner">
       <div class="ranking-banner-title"><span class="ranking-mini-label">● TABLA GENERAL INSTITUCIONAL · UTEC</span><h2 id="ranking-title">Ranking General de Laboratorio</h2><p><em>El ranking por experimentación y XP acumulado.</em><br>Resultados reales calculados a partir de las prácticas realizadas en el laboratorio.</p></div>
       <div class="ranking-banner-actions"><span class="ranking-cycle">✳ Marcador institucional · Datos en vivo</span><a href="#ranking-list" class="ranking-export" data-ranking-focus>↓ Consultar ranking</a></div>
@@ -79,7 +79,7 @@ $var extra_head: <link rel="stylesheet" href="/static/css/landing.css">
           <label class="ranking-search"><span>⌕</span><input type="search" placeholder="Busca por alumno o grupo" aria-label="Buscar alumno o grupo" data-ranking-search></label>
           <div class="ranking-filters" role="group" aria-label="Filtrar ranking por grupo">
             <button type="button" class="ranking-filter is-active" data-group-filter="all">Todos</button>
-            $for grupo in ranking['grupos']:
+            $for grupo in ranking['grupos_top']:
               <button type="button" class="ranking-filter" data-group-filter="$grupo['filter_key']">$grupo['nombre']</button>
           </div>
           <label class="ranking-sort-label">ORDENAR POR
@@ -110,7 +110,7 @@ $var extra_head: <link rel="stylesheet" href="/static/css/landing.css">
       </div>
 
       <aside class="ranking-aside">
-        <section class="group-ranking-card"><div class="aside-heading"><div><span>✳</span><h3>Ranking por grupos</h3></div><span class="aside-pill">TOP</span></div><p>Puntaje grupal ponderado por prácticas terminadas y mejor XP.</p>
+        <section class="group-ranking-card"><div class="aside-heading"><div><span>✳</span><h3>Ranking por grupos</h3></div><span class="aside-pill">TOP</span></div><p>XP acumulado con el mejor intento de cada alumno por práctica asignada.</p>
           $if ranking['grupos']:
             <ol class="group-ranking-list">
               $for grupo in ranking['grupos']:
@@ -159,13 +159,13 @@ $var extra_head: <link rel="stylesheet" href="/static/css/landing.css">
   <section class="landing-how" id="como-funciona" aria-labelledby="how-title">
     <div class="how-heading"><p class="landing-kicker"><span></span> MÉTODO EXPERIMENTAL</p><h2 id="how-title">Así se juega<br>con la física<span class="landing-period">.</span></h2><p>Una buena respuesta empieza con una pregunta.</p></div>
     <div class="how-steps">
-      <article><span class="how-number">01</span><div><h3>Únete con el código de tu grupo</h3><p>Tu profe te pasa una clave de 6 caracteres para entrar a la clase y las prácticas asignadas.</p></div><span class="how-mark">↘</span></article>
+      <article><span class="how-number">01</span><div><h3>Únete con el código de tu grupo</h3><p>Tu profe te comparte la clave de 10 caracteres para entrar a la clase y ver las prácticas asignadas.</p></div><span class="how-mark">↘</span></article>
       <article><span class="how-number">02</span><div><h3>Ejecuta, mueve variables y repite</h3><p>Modifica los valores del simulador, corre el experimento y observa lo que cambia.</p></div><span class="how-mark">↗</span></article>
       <article><span class="how-number">03</span><div><h3>Tu mejor intento suma XP</h3><p>El sistema guarda tu simulación más exacta y la compara con los resultados de tu grupo.</p></div><span class="how-mark">✳</span></article>
     </div>
   </section>
 
-  <section class="landing-join"><div><span class="join-label">ACCESO GRATUITO · SIN INSTALACIÓN</span><h2>¿Ya tienes tu código<br>de grupo?</h2><p>Pídeselo a tu profesor de física o prueba las simulaciones en modo libre.</p></div>
+  <section class="landing-join"><div><span class="join-label">ACCESO GRATUITO · SIN INSTALACIÓN</span><h2>¿Ya tienes tu código<br>de grupo?</h2><p>Solicita acceso a tu profesor de Física o al administrador del laboratorio.</p></div>
     $if usuario and usuario['rol'] == 'alumno':
       <a href="/grupos" class="landing-button landing-button-outline">Ver mis grupos <span>↗</span></a>
     $elif usuario:

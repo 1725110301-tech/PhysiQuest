@@ -1,4 +1,35 @@
 (() => {
+  const navigationItems = Array.from(document.querySelectorAll('[data-landing-target], [data-landing-tab]'));
+  const sections = Array.from(document.querySelectorAll('#hero, #practicas, #como-funciona, #ranking-general'));
+
+  const setActive = (target) => {
+    navigationItems.forEach((item) => {
+      const active = item.dataset.landingTarget === target || item.dataset.landingTab === target;
+      item.classList.toggle('is-active', active);
+      if (active) item.setAttribute('aria-current', 'location');
+      else item.removeAttribute('aria-current');
+    });
+  };
+
+  navigationItems.forEach((item) => item.addEventListener('click', (event) => {
+    const target = item.dataset.landingTarget || item.dataset.landingTab;
+    const section = document.getElementById(target);
+    if (!section) return;
+    event.preventDefault();
+    history.replaceState(null, '', `#${target}`);
+    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setActive(target);
+  }));
+
+  if ('IntersectionObserver' in window && sections.length) {
+    const observer = new IntersectionObserver((entries) => {
+      const current = entries.filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (current) setActive(current.target.id);
+    }, { rootMargin: '-120px 0px -60% 0px', threshold: [0, .15, .35, .6] });
+    sections.forEach((section) => observer.observe(section));
+  }
+
   const body = document.querySelector('[data-ranking-rows]');
   if (!body) return;
 
@@ -69,4 +100,7 @@
   if (previous) previous.addEventListener('click', () => { page = Math.max(0, page - 1); update(); });
   if (next) next.addEventListener('click', () => { page += 1; update(); });
   update();
+
+  const consultLink = document.querySelector('[data-ranking-focus]');
+  if (consultLink) consultLink.addEventListener('click', () => setActive('ranking-general'));
 })();

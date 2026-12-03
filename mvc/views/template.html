@@ -24,6 +24,28 @@ $if content.get('body_class', '') == 'login-body':
       <a href="/" class="login-back"><span aria-hidden="true">←</span> Volver a la portada</a>
     </div>
   </header>
+$elif content.get('body_class', '') == 'landing-body':
+  <header class="navbar landing-navbar">
+    <div class="landing-navbar-inner">
+      <a class="landing-brand" href="/#hero" aria-label="UTEC Académico, Laboratorio Virtual de Física">
+        <span class="landing-brand-mark">U</span>
+        <span class="landing-brand-copy"><small>UTEC ACADÉMICO</small><strong>Laboratorio Virtual de Física</strong></span>
+      </a>
+      <nav class="landing-topnav" id="landing-topnav" aria-label="Navegación principal">
+        <a href="#practicas" data-landing-target="practicas">Prácticas</a>
+        <a href="#como-funciona" data-landing-target="como-funciona">Cómo funciona</a>
+        <a href="#ranking-general" data-landing-target="ranking-general" class="is-active" aria-current="location"><span aria-hidden="true">▤</span> Ranking General</a>
+      </nav>
+      <div class="landing-top-actions">
+        $if rol:
+          <a href="/dashboard" class="landing-enter">Mi panel</a>
+          <form method="post" action="/cerrar_sesion" class="landing-logout">$:campo_csrf()<button type="submit" aria-label="Cerrar sesión" title="Cerrar sesión">↪</button></form>
+        $else:
+          <a href="/login" class="landing-enter">Entrar</a>
+        <span class="landing-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"></circle><path d="M5.5 20c.3-3.6 2.7-5.7 6.5-5.7s6.2 2.1 6.5 5.7"></path></svg></span>
+      </div>
+    </div>
+  </header>
 $else:
   <header class="navbar">
     <div class="navbar-in">

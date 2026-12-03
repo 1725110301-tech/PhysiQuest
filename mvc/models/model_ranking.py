@@ -124,7 +124,8 @@ def institucional() -> dict:
     return {
         "alumnos": ranking,
         "podio": ranking[:3],
-        "grupos": ranking_grupos[:5],
+        "grupos": ranking_grupos,
+        "grupos_top": ranking_grupos[:5],
         "total_alumnos": len(ranking),
         "total_grupos": len(grupos),
         "intentos": intentos_validos,
