@@ -1,6 +1,7 @@
 import seguridad
 from mvc import contexto as ctx
-from mvc.models import model_grupos
+from mvc.controllers._comun import resumir_grupos_docente
+from mvc.models import model_asignaciones, model_grupos
 
 
 class Grupos:
@@ -9,7 +10,8 @@ class Grupos:
         if u["rol"] == "administrador":
             grupos = model_grupos.listar_todos()
         elif u["rol"] == "docente":
-            grupos = model_grupos.listar_docente(u["id_usuario"])
+            grupos = resumir_grupos_docente(model_grupos.listar_docente(u["id_usuario"]),
+                                            model_asignaciones.de_docente(u["id_usuario"]))
         else:
             grupos = model_grupos.listar_alumno(u["id_usuario"])
         return ctx.render.grupos(u, grupos)

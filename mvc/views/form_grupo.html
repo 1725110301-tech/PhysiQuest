@@ -1,13 +1,17 @@
 $def with (error)
 $var titulo: Nuevo grupo
-<section class="tarjeta formulario angosto">
-  <h1>Nuevo grupo</h1>
+<section class="cq-sheet cq-narrow cq-form">
+  <span class="cq-tape cq-tape-l" aria-hidden="true"></span>
+  <a class="cq-kicker" href="/grupos" style="text-decoration:none">← Volver a mis grupos</a>
+  <h1 style="margin:10px 0 4px">Nuevo grupo</h1>
+  <p style="color:var(--cq-muted);margin:0">Al registrarlo se genera un código de 10 caracteres para que tus alumnos se unan.</p>
   $if error:
-    <div class="aviso aviso-error" role="alert">$error</div>
+    <div class="aviso aviso-error" role="alert" style="margin-top:16px">$error</div>
   <form method="post" action="/grupos/insertar">
     $:campo_csrf()
     <label for="nombre">Nombre del grupo</label>
-    <input id="nombre" name="nombre" required maxlength="100" placeholder="Física I - 3A">
-    <button class="btn btn-verde btn-block" type="submit">Registrar grupo</button>
+    <input id="nombre" name="nombre" required maxlength="100" placeholder="Ej. MECA 3°A · Física I">
+    <button class="cq-btn cq-btn-green cq-btn-block" type="submit" style="margin-top:22px">Registrar grupo →</button>
   </form>
+  <p class="cq-hand" style="margin:18px 0 0">↜ Tip: usa materia y grupo para encontrarlo rápido.</p>
 </section>

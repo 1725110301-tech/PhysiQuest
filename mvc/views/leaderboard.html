@@ -1,14 +1,38 @@
 $def with (u, a, filas)
 $var titulo: Ranking
-<h1>Ranking · $a['practicas']['nombre']</h1>
-<p class="sub">Grupo: $a['grupos']['nombre'] · Solo cuenta el mejor intento de cada alumno</p>
+$ es_yo = lambda f: u['rol'] == 'alumno' and f['id_alumno'] == u['id_usuario']
+<header class="cq-pagehead">
+  <div>
+    <span class="cq-stamp cq-stamp-green">● Ranking del grupo</span> <span class="cq-kicker" style="display:inline">$a['grupos']['nombre']</span>
+    <h1>$a['practicas']['nombre']</h1>
+    <svg class="cq-underline" viewBox="0 0 260 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 7 C 60 2, 120 9, 180 4 S 240 6, 258 3"/></svg>
+    <p>Clasificación por el mejor intento de cada alumno · máximo $a['practicas']['puntuacion_maxima'] XP.</p>
+  </div>
+  <a class="cq-btn" href="$('/historial' if u['rol'] == 'alumno' else '/asignaciones')">← Volver</a>
+</header>
 $if filas:
-  <div class="tabla-scroll"><table>
-    <thead><tr><th>#</th><th>Alumno</th><th>Mejor XP</th></tr></thead>
-    <tbody>
-    $for f in filas:
-      <tr class="$('yo' if (u['rol'] == 'alumno' and f['id_alumno'] == u['id_usuario']) else '')"><td>$loop.index</td><td>$f['alumno']</td><td>$f['mejor_xp']</td></tr>
-    </tbody>
-  </table></div>
+  $if len(filas) >= 3:
+    <section class="cq-podium" aria-label="Podio">
+      $for pos in (1, 0, 2):
+        $ f = filas[pos]
+        <div class="cq-sheet cq-podium-item $('cq-podium-1' if pos == 0 else '')">
+          $if pos == 0:
+            <span class="cq-tape cq-tape-c" aria-hidden="true"></span>
+          <div class="cq-place">$(pos + 1)°</div>
+          <b>$f['alumno']$(' (Tú)' if es_yo(f) else '')</b>
+          <strong>$f['mejor_xp'] XP</strong>
+        </div>
+    </section>
+  <section class="cq-table-wrap">
+    <div class="cq-table-head"><span>Hoja de clasificación</span><span>$len(filas) participante(s)</span></div>
+    <table class="cq-table">
+      <thead><tr><th style="width:80px">Pos</th><th>Estudiante</th><th style="text-align:right">Mejor XP</th></tr></thead>
+      <tbody>
+      $for f in filas:
+        <tr class="$('is-me' if es_yo(f) else '')"><td class="cq-num">$(loop.index)°</td><td><b>$f['alumno']</b>$(' (Tú)' if es_yo(f) else '')</td><td class="cq-num" style="text-align:right">$f['mejor_xp'] XP</td></tr>
+      </tbody>
+    </table>
+    <div class="cq-table-foot"><span>Solo cuenta el mejor intento</span><span class="cq-hand" style="font-size:1.1rem;text-transform:none;letter-spacing:0">¡Sigue practicando para subir!</span></div>
+  </section>
 $else:
-  <p class="vacio">Todavía nadie tiene intentos.</p>
+  <div class="cq-empty"><b>Todavía nadie tiene intentos</b>Sé el primero en completar el reto.</div>

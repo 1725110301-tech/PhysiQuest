@@ -95,7 +95,8 @@ def iniciar(app) -> None:
     render = web.template.render(_RUTA_VISTAS, base="template", globals={
         "session": session, "firmar": seguridad.firmar, "campo_csrf": campo_csrf,
         "csrf": lambda: seguridad.csrf_token(session), "flash": flash,
-        "fecha_local": fecha_local, "estado_asignacion": estado_asignacion})
+        "fecha_local": fecha_local, "estado_asignacion": estado_asignacion,
+        "ruta_actual": lambda: web.ctx.get("path", ""), "sum": sum})
 
 
 def avisar(mensaje: str, tipo: str = "ok") -> None:
