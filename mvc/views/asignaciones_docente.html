@@ -1,44 +1,27 @@
 $def with (u, asigs)
 $var titulo: Asignaciones
-$ activas = [a for a in asigs if estado_asignacion(a) == 'Activa']
-$ pendientes = [a for a in asigs if estado_asignacion(a) == 'Pendiente']
-<header class="cq-pagehead">
-  <div>
-    <span class="cq-stamp cq-stamp-green">Configurar prácticas</span>
-    <h1>Asignaciones de mis grupos</h1>
-    <svg class="cq-underline" viewBox="0 0 260 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 7 C 60 2, 120 9, 180 4 S 240 6, 258 3"/></svg>
-    <p>Activa las prácticas pendientes, prueba los simuladores y revisa el ranking de cada asignación.</p>
-  </div>
-  <div style="display:flex;gap:12px;flex-wrap:wrap">
-    <div class="cq-metric"><span class="cq-label">Activas</span><strong>$len(activas)</strong></div>
-    <div class="cq-metric"><span class="cq-label">Por activar</span><strong>$len(pendientes)</strong></div>
-  </div>
-</header>
+<h1>Asignaciones de mis grupos</h1>
 $if asigs:
-  <section class="cq-table-wrap">
-    <div class="cq-table-head"><span>Hoja de registro técnico // prácticas asignadas</span><span>$len(asigs) registro(s)</span></div>
-    <table class="cq-table">
-      <thead><tr><th>Código</th><th>Grupo</th><th>Práctica</th><th>Cierre</th><th>Estado</th><th style="text-align:right">Acciones</th></tr></thead>
-      <tbody>
-      $for a in asigs:
-        $ ha = firmar('asignacion', a['id_asignacion'])
-        $ est = estado_asignacion(a)
-        <tr>
-          <td><span class="cq-code">EXP-$('%02d' % loop.index)</span></td>
-          <td><b>$a['grupos']['nombre']</b></td>
-          <td>$a['practicas']['nombre']<br><small class="cq-mono" style="color:var(--cq-muted)">Hasta $a['practicas']['puntuacion_maxima'] XP</small></td>
-          <td class="cq-num">$fecha_local(a['fecha_limite'])</td>
-          <td><span class="cq-stamp $('cq-stamp-green' if est == 'Activa' else ('cq-stamp-red' if est == 'Cerrada' else ''))">$est</span></td>
-          <td class="cq-actions">
-            <a class="cq-btn cq-btn-sm" href="/simulacion/$ha">Probar</a>
-            <a class="cq-btn cq-btn-sm" href="/leaderboard/$ha">Ranking</a>
-            $if est == 'Pendiente':
-              <form method="post" action="/asignaciones/activar/$ha">$:campo_csrf()<button class="cq-btn cq-btn-sm cq-btn-green" type="submit">Activar</button></form>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    <div class="cq-table-foot"><span>Las prácticas se cierran solas en su fecha límite</span><span class="cq-hand" style="font-size:1.1rem;text-transform:none;letter-spacing:0">Nota: activa una práctica para que tus alumnos la vean.</span></div>
-  </section>
+  <div class="tabla-scroll"><table>
+    <thead><tr><th>Grupo</th><th>Práctica</th><th>Fecha límite</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+    $for a in asigs:
+      $ ha = firmar('asignacion', a['id_asignacion'])
+      <tr><td>$a['grupos']['nombre']</td><td>$a['practicas']['nombre']</td>
+      <td>$fecha_local(a['fecha_limite'])</td>
+      <td>
+      $if estado_asignacion(a) == 'Activa':
+        <span class="chip chip-ok">Activa</span>
+      $else:
+        <span class="chip">Inactiva</span>
+      </td>
+      <td class="der">
+        <a class="btn btn-claro btn-sm" href="/simulacion/$ha">Probar</a>
+        <a class="btn btn-claro btn-sm" href="/leaderboard/$ha">Ranking</a>
+        $if estado_asignacion(a) == 'Pendiente':
+          <form method="post" action="/asignaciones/activar/$ha" class="en-linea">$:campo_csrf()<button class="btn btn-verde btn-sm" type="submit">Activar práctica</button></form>
+      </td></tr>
+    </tbody>
+  </table></div>
 $else:
-  <div class="cq-empty"><b>Aún no asignas prácticas</b>Entra a uno de tus grupos y presiona “Asignar práctica”.<br><a class="cq-btn cq-btn-green" href="/grupos">Ir a mis grupos</a></div>
+  <p class="vacio">Aún no asignas prácticas. Entra a uno de tus grupos y presiona “Asignar práctica”.</p>

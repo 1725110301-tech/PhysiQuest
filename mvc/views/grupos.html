@@ -14,74 +14,29 @@ $if u['rol'] == 'administrador':
     $else:
       <div class="admin-table-card"><div class="admin-empty-state"><span>▦</span><b>Todavía no hay grupos</b><small>Cuando un docente cree un aula, podrás supervisarla desde aquí.</small><a class="admin-button admin-button-primary" href="/docentes/insertar">Registrar docente</a></div></div>
   </section>
-$elif u['rol'] == 'docente':
-  <header class="cq-pagehead">
-    <div>
-      <span class="cq-stamp cq-stamp-green">UTEC · Lab física</span>
-      <h1>Mis grupos</h1>
-      <svg class="cq-underline" viewBox="0 0 260 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 7 C 60 2, 120 9, 180 4 S 240 6, 258 3"/></svg>
-      <p>Comparte el PIN de cada grupo con tus alumnos, asigna prácticas y revisa su avance.</p>
-    </div>
-    <a class="cq-btn cq-btn-green" href="/grupos/insertar">＋ Crear nuevo grupo</a>
-  </header>
-  <div class="cq-section-title" style="margin-top:0"><h2><i>01</i> Grupos activos</h2><span class="cq-kicker">$len(grupos) grupo(s) en curso</span></div>
-  $if grupos:
-    <section class="cq-cards cq-cards-3">
-      $for g in grupos:
-        $ pct = int(round(g.get('activas', 0) * 100 / g['asignadas'])) if g.get('asignadas') else 0
-        <article class="cq-sheet cq-group $('cq-sheet-navy' if loop.index % 3 == 0 else '')">
-          <span class="cq-tape cq-tape-r" aria-hidden="true"></span>
-          <div class="cq-group-top">
-            <span class="cq-label">Grupo $('%02d' % loop.index)</span>
-            <button type="button" class="cq-pin" data-copiar="$g['codigo']" title="Copiar código">PIN: $g['codigo'] ⧉</button>
-          </div>
-          <h3>$g['nombre']</h3>
-          <div class="cq-group-stats">
-            <div><span class="cq-label">Matrícula</span><b>$g.get('alumnos', 0) <small>alumnos</small></b></div>
-            <div><span class="cq-label">Prácticas</span><b>$g.get('asignadas', 0) <small>asignadas</small></b></div>
-          </div>
-          <div>
-            <div class="cq-group-progress"><span>Prácticas activas</span><b>$g.get('activas', 0) de $g.get('asignadas', 0)</b></div>
-            <div class="cq-bar"><i style="width:$pct%"></i></div>
-          </div>
-          $if not g.get('alumnos'):
-            <p class="cq-hand">¡Comparte el PIN con tus alumnos!</p>
-          <div class="cq-group-actions">
-            <a class="cq-btn cq-btn-sm" href="/asignaciones/insertar/$firmar('grupo', g['id_grupo'])">＋ Asignar</a>
-            <a class="cq-btn cq-btn-sm" href="/grupos/ver/$firmar('grupo', g['id_grupo'])">Ver grupo →</a>
-          </div>
-        </article>
-    </section>
-  $else:
-    <div class="cq-empty"><b>Aún no tienes grupos</b>Crea tu primer grupo y comparte su código con tus alumnos.<br><a class="cq-btn cq-btn-green" href="/grupos/insertar">＋ Crear grupo</a></div>
 $else:
-  <header class="cq-pagehead">
-    <div>
-      <span class="cq-stamp cq-stamp-dot">Expediente del alumno</span>
-      <h1>Mis grupos</h1>
-      <svg class="cq-underline" viewBox="0 0 260 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 7 C 60 2, 120 9, 180 4 S 240 6, 258 3"/></svg>
-      <p>Los grupos a los que perteneces y el docente responsable de cada uno.</p>
-    </div>
-  </header>
-  <section class="cq-sheet" style="margin-bottom:30px;transform:rotate(-.3deg)">
-    <span class="cq-tape cq-tape-c" aria-hidden="true"></span>
-    <div class="cq-pagehead" style="margin:0;align-items:center">
-      <div><span class="cq-label">Registro rápido</span><h3 style="margin:4px 0 0">Únete a un grupo con el código de tu docente</h3></div>
-      <form method="post" action="/grupos/unirse" class="cq-inline" style="flex:1;max-width:480px">$:campo_csrf()<input class="cq-input" name="codigo" required minlength="10" maxlength="10" placeholder="EJ: FIS3A7K2QX" aria-label="Código del grupo"><button class="cq-btn cq-btn-green" type="submit">Unirme</button></form>
-    </div>
-  </section>
+  <h1>Grupos</h1>
+  $if u['rol'] == 'docente':
+    <p><a class="btn btn-verde" href="/grupos/insertar">Nuevo grupo</a></p>
+  $if u['rol'] == 'alumno':
+    <section class="tarjeta formulario angosto"><h3>Unirme a un grupo</h3><form method="post" action="/grupos/unirse" class="en-linea">$:campo_csrf()<input name="codigo" required minlength="10" maxlength="10" placeholder="Código de 10 caracteres" style="text-transform:uppercase" aria-label="Código del grupo"><button class="btn btn-verde" type="submit">Unirme</button></form></section>
   $if grupos:
-    <section class="cq-cards cq-cards-3">
+    <div class="tabla-scroll"><table><thead><tr><th>Grupo</th>
+      $if u['rol'] != 'docente':
+        <th>Docente</th>
+      $if u['rol'] == 'docente':
+        <th>Código</th>
+      <th></th></tr></thead><tbody>
       $for g in grupos:
-        <article class="cq-sheet cq-group">
-          <span class="cq-tape cq-tape-l" aria-hidden="true"></span>
-          <div class="cq-group-top"><div><span class="cq-label">Grupo $('%02d' % loop.index)</span><h3>$g['nombre']</h3></div><span class="cq-stamp cq-stamp-green">● Inscrito</span></div>
-          <div class="cq-group-stats">
-            <div><span class="cq-label">Docente</span><b><small>$((g.get('usuarios') or {}).get('nombre', '—'))</small></b></div>
-            <div><span class="cq-label">Código</span><b><small>$g.get('codigo', '')</small></b></div>
-          </div>
-          <div class="cq-group-actions"><a class="cq-btn cq-btn-sm cq-btn-green" href="/asignaciones">Ver prácticas →</a></div>
-        </article>
-    </section>
+        <tr><td>$g['nombre']</td>
+        $if u['rol'] != 'docente':
+          <td>$g['usuarios']['nombre']</td>
+        $if u['rol'] == 'docente':
+          <td><code>$g['codigo']</code></td>
+        <td class="der">
+        $if u['rol'] != 'alumno':
+          <a class="btn btn-claro btn-sm" href="/grupos/ver/$firmar('grupo', g['id_grupo'])">Ver</a>
+        </td></tr>
+    </tbody></table></div>
   $else:
-    <div class="cq-empty"><b>Aún no perteneces a ningún grupo</b>Pide a tu docente el código de 10 caracteres y escríbelo arriba.</div>
+    <p class="vacio">No hay grupos todavía.</p>

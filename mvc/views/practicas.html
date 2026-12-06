@@ -17,29 +17,19 @@ $if u['rol'] == 'administrador':
     <p class="admin-page-note"><span>ⓘ</span> Cada práctica debe tener un simulador registrado para que pueda ejecutarse en el laboratorio.</p>
   </section>
 $else:
-  <header class="cq-pagehead">
-    <div>
-      <span class="cq-stamp cq-stamp-green">Catálogo del laboratorio</span>
-      <h1>Catálogo de prácticas</h1>
-      <svg class="cq-underline" viewBox="0 0 260 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 7 C 60 2, 120 9, 180 4 S 240 6, 258 3"/></svg>
-      <p>Simuladores disponibles para asignar a tus grupos. Pruébalos antes de activarlos.</p>
-    </div>
-    <span class="cq-kicker">$len(practicas) práctica(s)</span>
-  </header>
+  <h1>Catálogo de prácticas</h1>
   $if practicas:
-    <section class="cq-cards cq-cards-3">
-    $for p in practicas:
-      $ tono = ['', 'cq-sheet-green', 'cq-sheet-navy'][(loop.index - 1) % 3]
-      <article class="cq-sheet cq-group $tono">
-        <span class="cq-tape $('cq-tape-l' if loop.index % 2 else 'cq-tape-r')" aria-hidden="true"></span>
-        <div class="cq-group-top"><span class="cq-code $('cq-code-light' if tono else '')">EXP-$('%02d' % loop.index)</span><span class="cq-stamp $('cq-stamp-green' if not tono else '')">+$p['puntuacion_maxima'] XP</span></div>
-        <h3>$p['nombre']</h3>
-        <p style="margin:0;font-size:.9rem">El alumno modifica variables, ejecuta el modelo físico y recibe una evaluación automática.</p>
-        <div class="cq-group-actions">
-          $if u['rol'] == 'docente':
-            <a class="cq-btn cq-btn-sm $('cq-btn-green' if not tono else '')" href="/practicas/probar/$firmar('practica', p['id_practica'])">Probar simulador →</a>
-        </div>
-      </article>
-    </section>
+    <div class="tabla-scroll"><table><thead><tr><th>Práctica</th><th>Puntuación máxima (XP)</th>
+      $if u['rol'] == 'docente':
+        <th>Vista previa</th>
+    </tr></thead>
+      <tbody>
+      $for p in practicas:
+        <tr><td>$p['nombre']</td><td>$p['puntuacion_maxima']</td>
+        $if u['rol'] == 'docente':
+          <td><a class="btn btn-claro btn-sm" href="/practicas/probar/$firmar('practica', p['id_practica'])">Probar</a></td>
+        </tr>
+      </tbody>
+    </table></div>
   $else:
-    <div class="cq-empty"><b>El catálogo está vacío</b>Pide al administrador que agregue prácticas.</div>
+    <p class="vacio">El catálogo está vacío.</p>

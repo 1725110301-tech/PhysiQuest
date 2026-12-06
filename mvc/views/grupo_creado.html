@@ -1,14 +1,10 @@
 $def with (grupo)
 $var titulo: Grupo creado
-<section class="cq-sheet cq-narrow" style="text-align:center">
-  <span class="cq-tape cq-tape-c" aria-hidden="true"></span>
-  <span class="cq-stamp cq-stamp-green cq-stamp-tilt">✓ Grupo registrado</span>
-  <h1 style="margin:16px 0 4px">$grupo['nombre']</h1>
-  <p style="color:var(--cq-muted);margin:0">Código de acceso para tus alumnos:</p>
-  <div class="cq-bigcode">$grupo['codigo']</div>
-  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
-    <button type="button" class="cq-btn" data-copiar="$grupo['codigo']">⧉ Copiar código</button>
-    <a class="cq-btn cq-btn-green" href="/grupos/ver/$firmar('grupo', grupo['id_grupo'])">Abrir grupo →</a>
-  </div>
-  <p class="cq-hand" style="margin:20px 0 0">Compártelo en clase: tus alumnos lo escriben en “Mis grupos”.</p>
+<section class="tarjeta formulario angosto centrado">
+  <h1>Grupo registrado</h1>
+  <p>$grupo['nombre']</p>
+  <p>Código de acceso para tus alumnos:</p>
+  <p class="codigo">$grupo['codigo']</p>
+  <a class="btn btn-verde" href="/grupos/ver/$firmar('grupo', grupo['id_grupo'])">Abrir grupo</a>
+  <a class="btn btn-claro" href="/grupos">Mis grupos</a>
 </section>

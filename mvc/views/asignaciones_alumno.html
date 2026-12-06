@@ -1,35 +1,20 @@
 $def with (u, activas)
 $var titulo: Practicar
-<header class="cq-pagehead">
-  <div>
-    <span class="cq-stamp cq-stamp-dot">Laboratorio abierto</span>
-    <h1>Elige tu práctica</h1>
-    <svg class="cq-underline" viewBox="0 0 260 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 7 C 60 2, 120 9, 180 4 S 240 6, 258 3"/></svg>
-    <p>Abre cada simulador, ajusta sus variables y completa el reto. Solo tu mejor intento cuenta para el ranking.</p>
-  </div>
-  <span class="cq-kicker">$len(activas) práctica(s) disponible(s)</span>
-</header>
+<h1>Prácticas disponibles</h1>
+<p class="sub">Abre cada simulador, ajusta sus variables y completa el reto para registrar tus puntos.</p>
 $if activas:
-  <section class="cq-cards cq-cards-3">
+  <section class="rejilla-3">
   $for a in activas:
     $ ha = firmar('asignacion', a['id_asignacion'])
-    $ tono = ['', 'cq-sheet-green', 'cq-sheet-navy'][(loop.index - 1) % 3]
-    <article class="cq-sheet cq-group $tono">
-      <span class="cq-tape $('cq-tape-l' if loop.index % 2 else 'cq-tape-r')" aria-hidden="true"></span>
-      <div class="cq-group-top">
-        <div><span class="cq-label">$a['grupos']['nombre']</span><h3>$a['practicas']['nombre']</h3></div>
-        <span class="cq-stamp $('cq-stamp-green' if not tono else '')">+$a['practicas']['puntuacion_maxima'] XP</span>
-      </div>
-      <div class="cq-group-stats">
-        <div><span class="cq-label">Estado</span><b><small>● Disponible</small></b></div>
-        <div><span class="cq-label">Cierra</span><b><small>$fecha_local(a['fecha_limite'])</small></b></div>
-      </div>
-      <p class="cq-hand" style="margin:0">↜ El simulador mide tu experimento y guarda tu mejor puntaje.</p>
-      <div class="cq-group-actions">
-        <a class="cq-btn cq-btn-sm" href="/leaderboard/$ha">Ranking</a>
-        <a class="cq-btn cq-btn-sm $('cq-btn-green' if not tono else '')" href="/simulacion/$ha">Abrir simulador →</a>
-      </div>
+    <article class="tarjeta practica-alumno">
+      <span class="chip chip-ok">Disponible ahora</span>
+      <h3>$a['practicas']['nombre']</h3>
+      <p class="sub">Grupo: $a['grupos']['nombre']</p>
+      <p>Hasta <strong>$a['practicas']['puntuacion_maxima'] XP</strong> · Cierra: $fecha_local(a['fecha_limite'])</p>
+      <p class="nota">El simulador medirá tu experimento y guardará el mejor puntaje.</p>
+      <a class="btn btn-verde btn-sm" href="/simulacion/$ha">Abrir simulador →</a>
+      <a class="btn btn-claro btn-sm" href="/leaderboard/$ha">Ranking</a>
     </article>
   </section>
 $else:
-  <div class="cq-empty"><b>No tienes prácticas activas por ahora</b>Cuando tu docente active una práctica aparecerá aquí.<br><a class="cq-btn" href="/historial">Ver mi historial</a></div>
+  <p class="vacio">No tienes prácticas activas por ahora.</p>

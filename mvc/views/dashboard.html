@@ -1,4 +1,4 @@
-$def with (u, grupos, pendientes, administracion, detalle)
+$def with (u, grupos, pendientes, administracion)
 $var titulo: Panel
 $if u['rol'] == 'administrador':
   <div class="admin-panel">
@@ -81,214 +81,30 @@ $if u['rol'] == 'administrador':
     </section>
     <p class="admin-footnote"><span>●</span> Los indicadores reflejan los registros actuales del sistema; se actualizan al cargar esta página.</p>
   </div>
-$elif u['rol'] == 'docente':
-  $ activas = [a for a in detalle if estado_asignacion(a) == 'Activa']
-  $ pendientes_doc = [a for a in detalle if estado_asignacion(a) == 'Pendiente']
-  $ total_alumnos = sum(g.get('alumnos', 0) for g in grupos)
-  <header class="cq-pagehead">
-    <div>
-      <span class="cq-stamp cq-stamp-green">UTEC · Lab física</span> <span class="cq-kicker" style="display:inline">Portal docente</span>
-      <h1>Hola, $u['nombre']</h1>
-      <svg class="cq-underline" viewBox="0 0 260 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 7 C 60 2, 120 9, 180 4 S 240 6, 258 3"/></svg>
-      <p>Administra tus códigos de acceso, activa prácticas y revisa el avance de tus grupos.</p>
-    </div>
-    <a class="cq-btn cq-btn-green" href="/grupos/insertar">＋ Crear nuevo grupo</a>
-  </header>
-
-  <section class="cq-metrics" aria-label="Resumen">
-    <div class="cq-metric"><span class="cq-label">Grupos</span><strong>$len(grupos)</strong><em>Aulas a tu cargo</em></div>
-    <div class="cq-metric"><span class="cq-label">Alumnos</span><strong>$total_alumnos</strong><em>Inscritos en tus grupos</em></div>
-    <div class="cq-metric"><span class="cq-label">Prácticas activas</span><strong>$len(activas)</strong><em>De $len(detalle) asignadas</em></div>
-    <div class="cq-metric"><span class="cq-label">Por activar</span><strong>$len(pendientes_doc)</strong>
-      $if pendientes_doc:
-        <span class="cq-pill">Requiere tu acción</span>
-      $else:
-        <em>Todo al día</em>
-    </div>
-  </section>
-
-  <div class="cq-section-title"><h2><i>01</i> Grupos activos</h2><span class="cq-kicker">$len(grupos) grupo(s) en curso</span></div>
-  $if grupos:
-    <section class="cq-cards cq-cards-3">
-      $for g in grupos:
-        $ navy = loop.index % 3 == 0
-        $ pct = int(round(g.get('activas', 0) * 100 / g['asignadas'])) if g.get('asignadas') else 0
-        <article class="cq-sheet cq-group $('cq-sheet-navy' if navy else '')">
-          <span class="cq-tape cq-tape-r" aria-hidden="true"></span>
-          <div class="cq-group-top">
-            <span class="cq-label">Grupo $('%02d' % loop.index)</span>
-            <button type="button" class="cq-pin" data-copiar="$g['codigo']" title="Copiar código">PIN: $g['codigo'] ⧉</button>
-          </div>
-          <h3>$g['nombre']</h3>
-          <div class="cq-group-stats">
-            <div><span class="cq-label">Matrícula</span><b>$g.get('alumnos', 0) <small>alumnos</small></b></div>
-            <div><span class="cq-label">Prácticas</span><b>$g.get('asignadas', 0) <small>asignadas</small></b></div>
-          </div>
-          <div>
-            <div class="cq-group-progress"><span>Prácticas activas</span><b>$g.get('activas', 0) de $g.get('asignadas', 0)</b></div>
-            <div class="cq-bar"><i style="width:$pct%"></i></div>
-          </div>
-          $if not g.get('alumnos'):
-            <p class="cq-hand">¡Comparte el PIN con tus alumnos!</p>
-          <div class="cq-group-actions"><a class="cq-btn cq-btn-sm" href="/grupos/ver/$firmar('grupo', g['id_grupo'])">Ver grupo →</a></div>
-        </article>
-    </section>
-  $else:
-    <div class="cq-empty"><b>Aún no tienes grupos</b>Crea tu primer grupo y comparte su código con tus alumnos.<br><a class="cq-btn cq-btn-green" href="/grupos/insertar">＋ Crear grupo</a></div>
-
-  <div class="cq-grid-main" style="margin-top:34px">
-    <section class="cq-table-wrap" aria-label="Asignaciones">
-      <div class="cq-table-head"><span>02 / Registro de asignaciones</span><span>Ordenado por fecha límite</span></div>
-      $if detalle:
-        <table class="cq-table">
-          <thead><tr><th>Grupo</th><th>Práctica</th><th>Cierre</th><th>Estado</th><th></th></tr></thead>
-          <tbody>
-          $for a in detalle[:6]:
-            $ ha = firmar('asignacion', a['id_asignacion'])
-            $ est = estado_asignacion(a)
-            <tr><td><b>$a['grupos']['nombre']</b></td><td>$a['practicas']['nombre']</td><td class="cq-num">$fecha_local(a['fecha_limite'])</td>
-            <td><span class="cq-stamp $('cq-stamp-green' if est == 'Activa' else ('cq-stamp-red' if est == 'Cerrada' else ''))">$est</span></td>
-            <td class="cq-actions"><a class="cq-btn cq-btn-sm" href="/leaderboard/$ha">Ranking</a></td></tr>
-          </tbody>
-        </table>
-        <div class="cq-table-foot"><span>Mostrando $min(6, len(detalle)) de $len(detalle)</span><a href="/asignaciones">Ver todas →</a></div>
-      $else:
-        <div class="cq-empty" style="border:0">Aún no asignas prácticas. Entra a un grupo y presiona “Asignar práctica”.</div>
-    </section>
-    <aside class="cq-sheet cq-sheet-green">
-      <span class="cq-label">Accesos rápidos</span>
-      <h3 style="margin:6px 0 10px">Gestiona tu laboratorio</h3>
-      <p style="margin:0 0 18px;font-size:.9rem">Activa prácticas pendientes, prueba los simuladores y revisa los rankings de cada grupo.</p>
-      <div class="cq-stack" style="gap:12px">
-        <a class="cq-btn cq-btn-block" href="/asignaciones">Ver asignaciones</a>
-        <a class="cq-btn cq-btn-block" href="/practicas">Catálogo de prácticas</a>
-      </div>
-    </aside>
-  </div>
 $else:
-  $ total_xp = sum(f['mejor_xp'] or 0 for f in detalle)
-  $ max_xp = sum(f['practicas']['puntuacion_maxima'] for f in detalle)
-  $ hechas = len([f for f in detalle if f['completada']])
-  $ pct = int(round(hechas * 100 / len(detalle))) if detalle else 0
-  $ abiertas = [f for f in detalle if estado_asignacion(f) == 'Activa']
-  $ sin_hacer = [f for f in abiertas if not f['completada']]
-  $ proxima = (sin_hacer or abiertas or [None])[0]
-  <section class="cq-hero">
-    <article class="cq-sheet">
-      <span class="cq-tape cq-tape-l" aria-hidden="true"></span><span class="cq-tape cq-tape-r" aria-hidden="true"></span>
-      <div class="cq-hero-head">
-        <div>
-          <span class="cq-stamp cq-stamp-dot">Sesión activa de laboratorio</span>
-          <h1>¡Hola, $u['nombre']!</h1>
-          <p>Rol: <b>Alumno</b> · $len(grupos) grupo(s) inscrito(s)</p>
-        </div>
-        $if grupos:
-          <div class="cq-assigned"><span class="cq-label">Grupo asignado</span><b>$grupos[0]['nombre']</b><small>$((grupos[0].get('usuarios') or {}).get('nombre', ''))</small></div>
-      </div>
-      <div class="cq-metrics">
-        <div class="cq-metric"><span class="cq-label">Puntaje total</span><strong>$total_xp <small>XP</small></strong><em>De $max_xp XP posibles</em></div>
-        <div class="cq-metric"><span class="cq-label">Prácticas realizadas</span><strong>$hechas <small>/ $len(detalle)</small></strong><div class="cq-bar"><i style="width:$pct%"></i></div><em>$pct% completado</em></div>
-        <div class="cq-metric"><span class="cq-label">Prácticas activas</span><strong>$pendientes</strong><em>Abiertas para practicar</em></div>
-        <div class="cq-metric"><span class="cq-label">Estado académico</span>
-          $if sin_hacer:
-            <strong style="font-size:1.05rem;color:var(--cq-red)">⚠ $len(sin_hacer) pendiente(s)</strong><em>Sin intentos registrados</em>
-          $else:
-            <strong style="font-size:1.05rem">✓ Al corriente</strong><em>Sin prácticas pendientes</em>
-        </div>
-      </div>
-    </article>
-    <aside class="cq-sheet cq-sheet-navy cq-telemetry">
-      <div class="cq-telemetry-head"><span>■ Telemetría de tu avance</span><span>XP / práctica</span></div>
-      <div class="cq-graph" aria-hidden="true"><svg viewBox="0 0 300 90"><path d="M10 82 Q 150 -18 290 82" fill="none" stroke="#7df0a4" stroke-width="2.5"/><circle cx="150" cy="32" r="4" fill="#7df0a4"/><text x="158" y="28" fill="#a8c3dd" font-size="9" font-family="monospace">h_max</text></svg></div>
-      $if detalle:
-        $for f in detalle[:4]:
-          $ mx = f['practicas']['puntuacion_maxima'] or 1
-          <div class="cq-xp-row"><span>$f['practicas']['nombre']</span><b>$(f['mejor_xp'] if f['mejor_xp'] is not None else '—') XP</b><div class="cq-bar"><i style="width:$(int((f['mejor_xp'] or 0) * 100 / mx))%"></i></div></div>
-      $else:
-        <p class="cq-mono" style="font-size:.78rem;margin:0">Aún no hay prácticas asignadas.</p>
-    </aside>
-  </section>
-
-  <div class="cq-grid-main" style="margin-top:36px">
-    <div class="cq-stack">
-      <section>
-        <div class="cq-section-title" style="margin-top:0"><h2>⏱ Práctica en curso / próxima entrega</h2></div>
-        $if proxima:
-          $ hp = firmar('asignacion', proxima['id_asignacion'])
-          <article class="cq-sheet">
-            <span class="cq-tape cq-tape-r" aria-hidden="true"></span>
-            <div class="cq-next-head"><h3><span class="cq-code">EXP-$('%02d' % (detalle.index(proxima) + 1))</span> $proxima['practicas']['nombre']</h3><span class="cq-stamp cq-stamp-red">⏰ Límite: $fecha_local(proxima['fecha_limite'])</span></div>
-            <div class="cq-strip">
-              <div><span class="cq-label">Grupo</span><b>$proxima['grupos']['nombre']</b></div>
-              <div><span class="cq-label">Mejor puntaje</span><b>$(proxima['mejor_xp'] if proxima['mejor_xp'] is not None else 'Sin intentos')</b></div>
-              <div><span class="cq-label">Puntos en juego</span><b>$proxima['practicas']['puntuacion_maxima'] XP</b></div>
-            </div>
-            <div class="cq-next-foot">
-              <a class="cq-btn cq-btn-green" href="/simulacion/$hp">Continuar práctica →</a>
-              $if proxima['completada']:
-                <span class="cq-hand">↜ ¡Tu mejor intento lleva $proxima['mejor_xp'] XP! Puedes mejorarlo.</span>
-              $else:
-                <span class="cq-hand">↜ ¡Aún no tienes intentos, arranca ya!</span>
-            </div>
-          </article>
-        $else:
-          <div class="cq-empty"><b>No tienes prácticas activas</b>Cuando tu docente active una práctica aparecerá aquí.</div>
-      </section>
-
-      <section>
-        <div class="cq-section-title"><h2>⚗ Mis prácticas</h2><span class="cq-kicker">$len(detalle) en total</span></div>
-        $if detalle:
-          <div class="cq-cards">
-          $for f in detalle:
-            $ est = estado_asignacion(f)
-            $ hf = firmar('asignacion', f['id_asignacion'])
-            <article class="cq-practice $('is-active' if est == 'Activa' else ('is-locked' if est == 'Pendiente' else ''))">
-              $if est == 'Activa':
-                <span class="cq-practice-ribbon">EN PROCESO</span>
-              <div class="cq-practice-top"><span class="cq-code">EXP-$('%02d' % loop.index)</span>
-                $if f['completada']:
-                  <span style="color:var(--cq-green)">✓ $f['mejor_xp']/$f['practicas']['puntuacion_maxima']</span>
-                $elif est == 'Pendiente':
-                  <span style="color:#7d8c9b">🔒 BLOQUEADA</span>
-                $elif est == 'Cerrada':
-                  <span style="color:var(--cq-red)">CERRADA</span>
-              </div>
-              <h3>$f['practicas']['nombre']</h3>
-              <p>Grupo: $f['grupos']['nombre'] · Cierra $fecha_local(f['fecha_limite'])</p>
-              $if f['completada'] and est != 'Activa':
-                <span class="cq-stamp cq-stamp-green cq-stamp-tilt">✓ Registrada</span>
-              <div class="cq-practice-meta"><span>Mejor score:</span><b>$(f['mejor_xp'] if f['mejor_xp'] is not None else '—') / $f['practicas']['puntuacion_maxima'] XP</b></div>
-              $if est == 'Activa':
-                <a class="cq-btn cq-btn-green cq-btn-block" href="/simulacion/$hf">Entrar al simulador</a>
-              $elif est == 'Cerrada':
-                <a class="cq-btn cq-btn-block" href="/leaderboard/$hf">Ver ranking</a>
-              $else:
-                <span class="cq-btn cq-btn-block is-disabled">No disponible</span>
-            </article>
-          </div>
-        $else:
-          <div class="cq-empty"><b>Aún no tienes prácticas</b>Únete a un grupo con el código de tu docente.</div>
-      </section>
-    </div>
-
-    <aside class="cq-stack">
-      <section class="cq-sheet">
-        <h3 style="margin:0 0 6px">⊕ Unirse a otro grupo</h3>
-        <p style="margin:0 0 14px;font-size:.86rem;color:var(--cq-muted)">Ingresa el código de 10 caracteres que te dio tu profesor.</p>
-        <form method="post" action="/grupos/unirse" class="cq-inline">$:campo_csrf()<input class="cq-input" name="codigo" required minlength="10" maxlength="10" placeholder="EJ: FIS3A7K2QX" aria-label="Código del grupo"><button class="cq-btn cq-btn-navy" type="submit">Unirme</button></form>
-      </section>
-      $if grupos:
-        <section class="cq-table-wrap">
-          <div class="cq-table-head"><span>Mis grupos</span><span>$len(grupos)</span></div>
-          <table class="cq-table" style="min-width:0"><tbody>
-          $for g in grupos:
-            <tr><td><div class="cq-person"><b>$g['nombre']</b><small>$((g.get('usuarios') or {}).get('nombre', ''))</small></div></td></tr>
-          </tbody></table>
-        </section>
-      <div class="cq-postit">
-        <span class="cq-tape cq-tape-c" aria-hidden="true"></span>
-        <span class="cq-label">📌 Nota de laboratorio</span>
-        <p>“Recuerda: solo tu <u>mejor intento</u> cuenta para el ranking. Si vuelves a intentarlo y sale peor, no pierdes puntos.”</p>
-      </div>
-    </aside>
-  </div>
+  <h1>Hola, $u['nombre']</h1>
+  <p class="sub">Rol: $u['rol'].capitalize()</p>
+  $if u['rol'] == 'docente':
+    <section class="rejilla-3">
+      <a class="tarjeta enlace" href="/grupos/insertar"><h3>Nuevo grupo</h3><p>Crea un aula y comparte su código.</p></a>
+      <a class="tarjeta enlace" href="/asignaciones"><h3>Asignaciones</h3><p>Activa prácticas y revisa el ranking.</p></a>
+      <a class="tarjeta enlace" href="/practicas"><h3>Prácticas</h3><p>Catálogo disponible.</p></a>
+    </section>
+    <h2>Mis grupos ($len(grupos))</h2>
+  $else:
+    <section class="rejilla-3">
+      <a class="tarjeta enlace" href="/asignaciones"><h3>Practicar</h3><p>$pendientes práctica(s) activa(s).</p></a>
+      <a class="tarjeta enlace" href="/historial"><h3>Mi historial</h3><p>Tus puntajes y pendientes.</p></a>
+      <a class="tarjeta enlace" href="/grupos"><h3>Unirme a un grupo</h3><p>Escribe el código de tu docente.</p></a>
+    </section>
+    <h2>Mis grupos ($len(grupos))</h2>
+  $if grupos:
+    <ul class="lista">
+    $for g in grupos:
+      <li><span>$g['nombre']</span>
+      $if u['rol'] == 'docente':
+        <a class="btn btn-claro btn-sm" href="/grupos/ver/$firmar('grupo', g['id_grupo'])">Ver</a>
+      </li>
+    </ul>
+  $else:
+    <p class="vacio">Aún no hay grupos.</p>
