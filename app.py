@@ -15,6 +15,8 @@ urls = (
     "/", C + "index.Index",
     "/login", C + "login.Login",
     "/cerrar_sesion", C + "cerrar_sesion.CerrarSesion",
+    "/recuperar", C + "recuperar.Recuperar",
+    "/restablecer", C + "recuperar.Restablecer",
     "/dashboard", C + "dashboard.Dashboard",
     "/usuarios", C + "usuarios.Usuarios",
     "/alumnos/insertar", C + "insertar_alumno.InsertarAlumno",

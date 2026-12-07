@@ -21,7 +21,11 @@ Ejecuta `python -m pytest -q`. Las pruebas usan dobles para no conectarse a la b
 
 - Build: `pip install -r requirements.txt`
 - Start: `gunicorn app:wsgiapp`
-- Define `SUPABASE_URL`, `SUPABASE_KEY`, `CLAVE_SECRETA` y `ENTORNO=produccion` en el panel de Render.
+- Define `SUPABASE_URL`, `SUPABASE_KEY`, `CLAVE_SECRETA`, `ENTORNO=produccion` y `URL_PUBLICA` (por ejemplo `https://physiquest-2pzl.onrender.com`) en el panel de Render.
+
+## Recuperación de contraseña
+
+`/recuperar` envía un enlace de Supabase Auth al correo de una cuenta activa y `/restablecer` guarda la nueva contraseña y cierra las sesiones abiertas. En Supabase, en *Authentication → URL Configuration*, agrega `URL_PUBLICA/restablecer` (y `http://localhost:8080/restablecer` para pruebas locales) en *Redirect URLs*. El correo integrado de Supabase solo entrega a los miembros del proyecto y tiene un límite bajo de envíos; para los alumnos configura un SMTP propio en *Authentication → Emails → SMTP Settings*.
 
 El runtime se declara como Python 3.12. Las sesiones de web.py se mantienen en memoria: un reinicio de instancia cierra las sesiones activas y requiere que el usuario vuelva a iniciar sesión. Para producción con más de un worker se debe sustituir por un almacén compartido.
 
@@ -31,6 +35,7 @@ El runtime se declara como Python 3.12. Las sesiones de web.py se mantienen en m
 |---|---|---|
 | `/` | Portada pública | Público |
 | `/login`, `/cerrar_sesion` | Iniciar y cerrar sesión | Público / sesión |
+| `/recuperar`, `/restablecer` | Recuperar la contraseña por correo | Público |
 | `/dashboard`, `/usuarios` | Panel por rol y estado de cuentas | Sesión / administrador |
 | `/alumnos/insertar`, `/docentes/insertar` | Crear cuentas | Administrador |
 | `/grupos`, `/grupos/insertar`, `/grupos/unirse` | Listar, crear y unir grupos | Sesión según rol |

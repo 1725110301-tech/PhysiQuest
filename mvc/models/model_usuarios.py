@@ -4,7 +4,7 @@ import re
 import secrets
 import string
 
-from laboratorio import nuevo_cliente
+from laboratorio import cliente_recuperacion, nuevo_cliente
 from mvc.models.conexion import get_db
 
 logger = logging.getLogger(__name__)
@@ -92,4 +92,55 @@ def cambiar_estado(id_usuario: int, activo: bool) -> bool:
         return True
     except Exception:
         logger.exception("E-USUARIO-02 No se pudo cambiar el estado")
+        return False
+
+
+def enviar_recuperacion(correo: str, redirigir_a: str) -> None:
+    """Envía el correo de recuperación solo a cuentas activas; no revela si el correo existe."""
+    correo = (correo or "").strip().lower()
+    if not correo_valido(correo):
+        return
+    try:
+        usuario = por_correo(correo)
+        if not usuario or not usuario["activo"]:
+            logger.info("Recuperación solicitada para un correo sin cuenta activa")
+            return
+        cliente_recuperacion().auth.reset_password_for_email(usuario["correo"], {"redirect_to": redirigir_a})
+        logger.info("Correo de recuperación enviado a %s", usuario["correo"])
+    except Exception:
+        logger.exception("E-RECUPERAR-01 No se pudo enviar el correo de recuperación")
+
+
+def token_de_enlace(token_hash: str) -> str | None:
+    """Canjea el token_hash del enlace de recuperación por un token de acceso."""
+    try:
+        resp = nuevo_cliente().auth.verify_otp({"token_hash": token_hash, "type": "recovery"})
+        return resp.session.access_token if resp and resp.session else None
+    except Exception:
+        logger.info("Enlace de recuperación inválido o vencido")
+        return None
+
+
+def por_token_recuperacion(token: str) -> dict | None:
+    """Devuelve la cuenta activa dueña del token del enlace de recuperación."""
+    try:
+        resp = get_db().auth.get_user(token)
+        if not resp or not resp.user:
+            return None
+        r = (get_db().table("usuarios").select("id_usuario,auth_id,nombre,correo,activo")
+             .eq("auth_id", str(resp.user.id)).limit(1).execute())
+        usuario = r.data[0] if r.data else None
+        return usuario if usuario and usuario["activo"] else None
+    except Exception:
+        logger.info("Token de recuperación inválido o vencido")
+        return None
+
+
+def cambiar_password(auth_id: str, nueva: str) -> bool:
+    """Guarda la nueva contraseña en Supabase Authentication."""
+    try:
+        get_db().auth.admin.update_user_by_id(auth_id, {"password": nueva})
+        return True
+    except Exception:
+        logger.exception("E-RECUPERAR-02 No se pudo actualizar la contraseña")
         return False

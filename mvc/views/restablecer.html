@@ -1,0 +1,38 @@
+$def with (token, error)
+$var titulo: Nueva contraseña · Laboratorio Virtual de Física
+$var body_class: login-body
+$var main_class: login-main
+$var extra_head: <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/static/css/login.css"><script src="/static/js/restablecer.js" defer></script>
+<section class="login-shell" aria-labelledby="restablecer-title">
+  <span class="login-tape" aria-hidden="true"></span>
+  <div class="login-card-head">
+    <span class="login-station"><i></i> NUEVA CONTRASEÑA · UTEC</span>
+    <h1 id="restablecer-title">Crea tu nueva contraseña</h1>
+    <p>Usa al menos 8 caracteres. Al guardarla se cerrarán tus sesiones abiertas.</p>
+  </div>
+  <div id="enlace-invalido" class="login-feedback" role="alert" $:('' if (error and not token) else 'hidden')>
+    <span id="enlace-mensaje">$(error if error and not token else 'El enlace venció o ya se usó. Solicita uno nuevo.')</span>
+    <br><a href="/recuperar" class="login-forgot">Solicitar un nuevo enlace</a>
+  </div>
+  <form id="form-restablecer" class="login-form" method="post" action="/restablecer" $:('hidden' if (error and not token) else '')>
+    $:campo_csrf()
+    <input type="hidden" id="token" name="token" value="$token">
+    <div class="login-field">
+      <label for="password">Nueva contraseña</label>
+      <div class="login-input-wrap">
+        <span class="login-field-icon" aria-hidden="true">⌑</span>
+        <input id="password" name="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Mínimo 8 caracteres">
+      </div>
+    </div>
+    <div class="login-field">
+      <label for="confirmar">Confirma la contraseña</label>
+      <div class="login-input-wrap">
+        <span class="login-field-icon" aria-hidden="true">⌑</span>
+        <input id="confirmar" name="confirmar" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Escríbela de nuevo">
+      </div>
+    </div>
+    $if error and token:
+      <div class="login-feedback" role="alert">$error</div>
+    <button type="submit" class="login-submit">Guardar contraseña <span aria-hidden="true">→</span></button>
+  </form>
+</section>

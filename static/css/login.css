@@ -5,3 +5,5 @@ body.login-body{--login-blue:#003366;--login-ink:#0f172a;--login-muted:#475569;-
 @media(max-width:560px){.login-navbar-inner{height:60px;padding:0 14px}.login-brand-mark{width:32px;height:32px}.login-brand small{font-size:8px}.login-brand strong{font-size:13px}.login-back{padding:7px 8px;font-size:10px;gap:4px}.contenedor.login-main{padding:37px 15px 26px}.login-shell{padding:21px 18px}.login-stamp{right:-5px;font-size:9px}.login-card-head h1{font-size:23px}.login-help-row{align-items:flex-start;flex-direction:column;gap:5px}.login-forgot{align-self:flex-end}.login-footer{align-items:flex-start;flex-direction:column;gap:7px;padding:11px 15px}.login-footer>div:first-child{align-items:flex-start;flex-direction:column;gap:3px}.login-footer>div:last-child{gap:13px}}
 @media(max-width:360px){.login-brand strong{font-size:11px}.login-back{font-size:0}.login-back span{font-size:20px}.login-shell{padding:19px 14px}.login-card-head h1{font-size:21px}}
 @media(prefers-reduced-motion:reduce){.login-back,.login-input-wrap input,.login-submit{transition:none}}
+
+.login-form[hidden],.login-feedback[hidden]{display:none}

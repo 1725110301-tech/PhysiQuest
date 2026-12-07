@@ -1,0 +1,32 @@
+$def with (error, enviado)
+$var titulo: Recuperar contraseña · Laboratorio Virtual de Física
+$var body_class: login-body
+$var main_class: login-main
+$var extra_head: <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/static/css/login.css">
+<section class="login-shell" aria-labelledby="recuperar-title">
+  <span class="login-tape" aria-hidden="true"></span>
+  <div class="login-card-head">
+    <span class="login-station"><i></i> RECUPERAR ACCESO · UTEC</span>
+    <h1 id="recuperar-title">¿Olvidaste tu contraseña?</h1>
+    <p>Escribe tu correo registrado y te enviaremos un enlace para crear una nueva contraseña.</p>
+  </div>
+  $if enviado:
+    <div class="login-forgot-help" role="status">$enviado</div>
+    <a class="login-submit" href="/login" style="text-decoration:none">Volver al inicio de sesión <span aria-hidden="true">→</span></a>
+  $else:
+    <form class="login-form" method="post" action="/recuperar">
+      $:campo_csrf()
+      <div class="login-field">
+        <label for="correo">Correo registrado</label>
+        <div class="login-input-wrap">
+          <span class="login-field-icon" aria-hidden="true">@</span>
+          <input id="correo" name="correo" type="email" required maxlength="120" autocomplete="email" placeholder="tu.correo@utec.edu.mx" autofocus>
+        </div>
+      </div>
+      $if error:
+        <div class="login-feedback" role="alert">$error</div>
+      <button type="submit" class="login-submit">Enviar enlace <span aria-hidden="true">→</span></button>
+    </form>
+    <div class="login-divider"><span></span><b>¿YA LA RECORDASTE?</b><span></span></div>
+    <p style="text-align:center;margin:0"><a href="/login" class="login-forgot">Volver al inicio de sesión</a></p>
+</section>

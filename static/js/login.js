@@ -11,14 +11,4 @@
       password.focus();
     });
   }
-
-  const forgotButton = document.getElementById('forgot-btn');
-  const forgotHelp = document.getElementById('forgot-help');
-  if (forgotButton && forgotHelp) {
-    forgotButton.addEventListener('click', () => {
-      const open = forgotHelp.hidden;
-      forgotHelp.hidden = !open;
-      forgotButton.setAttribute('aria-expanded', String(open));
-    });
-  }
 })();

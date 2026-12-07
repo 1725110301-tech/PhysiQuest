@@ -36,3 +36,11 @@ def eliminar(token: str) -> None:
         get_db().table("sesiones_abiertas").delete().eq("token", token).execute()
     except Exception:
         logger.exception("Error eliminando token")
+
+
+def eliminar_de_usuario(id_usuario: int) -> None:
+    """Cierra todas las sesiones abiertas de una cuenta."""
+    try:
+        get_db().table("sesiones_abiertas").delete().eq("id_usuario", id_usuario).execute()
+    except Exception:
+        logger.exception("Error cerrando las sesiones del usuario %s", id_usuario)

@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 
 from dotenv import load_dotenv
 from supabase import Client, create_client
+from supabase.lib.client_options import SyncClientOptions
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 load_dotenv(os.path.join(BASE_DIR, ".env"))
@@ -14,6 +15,7 @@ SUPABASE_KEY: str = os.getenv("SUPABASE_KEY", "")
 CLAVE_SECRETA: str = os.getenv("CLAVE_SECRETA", "")
 ZONA_HORARIA: str = os.getenv("ZONA_HORARIA", "America/Mexico_City")
 ENTORNO: str = os.getenv("ENTORNO", "desarrollo").strip().lower()
+URL_PUBLICA: str = os.getenv("URL_PUBLICA", "").strip().rstrip("/")
 COOKIE_SEGURA: bool = os.getenv("COOKIE_SEGURA", "1" if ENTORNO == "produccion" else "0") == "1"
 
 logging.basicConfig(
@@ -54,6 +56,11 @@ def validar_configuracion() -> None:
 def nuevo_cliente() -> Client:
     """Cliente desechable (para iniciar sesion sin contaminar la sesion del cliente compartido)."""
     return create_client(SUPABASE_URL, SUPABASE_KEY)
+
+
+def cliente_recuperacion() -> Client:
+    """Cliente con flujo implícito: el enlace del correo regresa el token en la URL."""
+    return create_client(SUPABASE_URL, SUPABASE_KEY, options=SyncClientOptions(flow_type="implicit"))
 
 
 def ahora() -> datetime:
