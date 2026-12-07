@@ -1,14 +1,8 @@
-/*
- * motor_core.js - Motor dual del laboratorio.
- *   Matter.js  = cerebro fisico (RF-08): posiciones y velocidades con paso fijo de 60 Hz.
- *   PixiJS     = artista visual (RF-09): dibuja cuerpos, ejes, vectores y trayectoria.
- * Cada practica (static/js/practicas/*.js) se registra con MotorCore.registrar(clave, definicion).
- */
 (function (root) {
   'use strict';
 
-  const DT = 1000 / 60;                       // ms por paso de fisica
-  const MUNDO = { ancho: 800, alto: 480 };    // coordenadas logicas del lienzo
+  const DT = 1000 / 60;
+  const MUNDO = { ancho: 800, alto: 480 };
   const practicas = {};
 
   const limitar = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -18,7 +12,6 @@
 
   function registrar(clave, definicion) { practicas[clave] = definicion; }
 
-  /* ---------- Nucleo fisico (sin DOM, por eso se puede probar en Node) ---------- */
   function crearContexto(def, valores, objetivo, max) {
     const M = root.Matter;
     const engine = M.Engine.create({ enableSleeping: false });
@@ -40,11 +33,10 @@
 
   function simularCompleto(def, valores, objetivo, max) {
     const ctx = crearContexto(def, valores, objetivo, max);
-    while (!paso(def, ctx)) { /* corre hasta terminar */ }
+    while (!paso(def, ctx)) {}
     return def.resultado(ctx);
   }
 
-  /* ---------- Interfaz (navegador) ---------- */
   function iniciar(el) {
     const def = practicas[el.dataset.clave];
     if (!def || !root.PIXI) {
@@ -84,7 +76,6 @@
     let ctx = crearContexto(def, valores, objetivo, max);
     let estado = 'listo', acumulado = 0;
 
-    /* Controles: slider + campo numerico sincronizados (RF-07) */
     const invalidos = new Set();
     btnEjecutar.disabled = true;
     const prediccion = document.createElement('div');

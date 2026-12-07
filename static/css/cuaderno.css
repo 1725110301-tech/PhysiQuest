@@ -1,10 +1,3 @@
-/* =====================================================================
-   Cuaderno de laboratorio · sistema visual de las pantallas internas
-   Basado en el diseño de Figma (PhysicQuest): hojas blancas con borde
-   navy, sombras duras, etiquetas monoespaciadas, cinta adhesiva y notas
-   manuscritas. Se carga al final para que también ajuste admin.css y
-   simulador.css.
-   ===================================================================== */
 :root{
   --cq-navy:#0a2f57;--cq-navy-2:#123f70;--cq-ink:#0b2545;--cq-green:#006e2e;--cq-green-2:#009a44;
   --cq-mint:#c9f5d6;--cq-lime:#7df0a4;--cq-paper:#f3f5f7;--cq-card:#fff;--cq-line:#c9d3dd;--cq-muted:#5d6f82;
@@ -14,7 +7,6 @@
   --cq-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;--cq-hand:'Caveat',cursive;
 }
 
-/* ---------- base ---------- */
 body.cq{background:var(--cq-paper);color:var(--cq-ink);font-family:var(--cq-body);
   background-image:linear-gradient(90deg,rgba(10,47,87,.045) 0 64px,transparent 64px)}
 body.cq main.contenedor{max-width:1232px;padding:26px 24px 56px}
@@ -27,7 +19,6 @@ body.cq code{font-family:var(--cq-mono);background:#e6ebf1;border:1px solid var(
 body.cq .sub{color:var(--cq-muted)}
 body.cq .nota{color:var(--cq-muted)}
 
-/* ---------- barra superior ---------- */
 .cq-nav{position:sticky;top:0;z-index:30;background:var(--cq-navy);border-bottom:3px solid #051d38;color:#fff}
 .cq-nav-in{max-width:1280px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:22px;min-height:64px}
 .cq-brand{display:flex;align-items:center;gap:12px;color:#fff!important;text-decoration:none;white-space:nowrap}
@@ -63,7 +54,6 @@ body.cq .nota{color:var(--cq-muted)}
   body.cq{background-image:none}
 }
 
-/* ---------- pie ---------- */
 .cq-footer{background:var(--cq-navy);color:#b9cde2;border-top:3px solid #051d38;margin-top:auto}
 .cq-footer-in{max-width:1280px;margin:0 auto;padding:20px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
   font-family:var(--cq-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase}
@@ -71,7 +61,6 @@ body.cq .nota{color:var(--cq-muted)}
 .cq-rol-alumno .cq-footer{background:#fff;color:#4a5d70;border-top:2px solid var(--cq-navy)}
 .cq-rol-alumno .cq-footer-in b{color:var(--cq-navy);border-color:var(--cq-navy)}
 
-/* ---------- piezas comunes ---------- */
 .cq-sheet{position:relative;background:var(--cq-card);border:2px solid var(--cq-navy);box-shadow:var(--cq-shadow);padding:24px}
 .cq-sheet-navy{background:var(--cq-navy);color:#dce8f4;border-color:#051d38;box-shadow:5px 5px 0 #051d38}
 body.cq .cq-sheet-navy h2,body.cq .cq-sheet-navy h3{color:#fff}
@@ -95,7 +84,6 @@ body.cq .cq-sheet-green h2,body.cq .cq-sheet-green h3{color:#fff}
 .cq-mono{font-family:var(--cq-mono)}
 .cq-kicker{font-family:var(--cq-mono);font-size:.74rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--cq-muted);margin:0 0 4px}
 
-/* encabezado de página */
 .cq-pagehead{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin:6px 0 26px}
 .cq-pagehead h1{margin:8px 0 0}
 .cq-underline{display:block;width:min(260px,70%);height:10px;margin-top:2px}
@@ -105,7 +93,6 @@ body.cq .cq-sheet-green h2,body.cq .cq-sheet-green h3{color:#fff}
 .cq-section-title h2{margin:0;display:flex;align-items:center;gap:10px}
 .cq-section-title h2 i{font-style:normal;font-family:var(--cq-mono);font-size:.85rem;color:var(--cq-green);border:2px solid var(--cq-green);padding:0 6px}
 
-/* botones */
 .cq-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:11px 20px;border:2px solid var(--cq-navy);background:#fff;color:var(--cq-navy)!important;
   font:700 .88rem var(--cq-body);text-decoration:none;cursor:pointer;box-shadow:var(--cq-shadow-sm);transition:transform .08s,box-shadow .08s}
 .cq-btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--cq-navy)}
@@ -117,7 +104,6 @@ body.cq .cq-sheet-green h2,body.cq .cq-sheet-green h3{color:#fff}
 .cq-btn-block{width:100%}
 .cq-btn[disabled],.cq-btn.is-disabled{background:#eceff2;color:#8796a5!important;border-color:#b6c2ce;box-shadow:none;cursor:not-allowed;transform:none}
 
-/* métricas */
 .cq-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .cq-metric{border:2px solid var(--cq-navy);box-shadow:var(--cq-shadow-sm);background:#fff;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .cq-metric strong{font-family:var(--cq-mono);font-size:1.55rem;font-weight:700;color:var(--cq-navy);line-height:1.1}
@@ -129,7 +115,6 @@ body.cq .cq-sheet-green h2,body.cq .cq-sheet-green h3{color:#fff}
 .cq-bar i{display:block;height:100%;background:var(--cq-green)}
 .cq-sheet-navy .cq-bar{border-color:#8fb0d1;background:#06223f}.cq-sheet-navy .cq-bar i{background:var(--cq-lime)}
 
-/* tablas tipo libreta */
 .cq-table-wrap{border:2px solid var(--cq-navy);box-shadow:var(--cq-shadow);background:#fff;overflow-x:auto}
 .cq-table-head{display:flex;justify-content:space-between;gap:12px;background:var(--cq-navy);color:#c7d6e6;padding:8px 14px;
   font-family:var(--cq-mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase}
@@ -148,7 +133,6 @@ body.cq .cq-sheet-green h2,body.cq .cq-sheet-green h3{color:#fff}
 .cq-table-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;background:#eef2f6;border-top:2px solid var(--cq-navy);padding:10px 14px;
   font-family:var(--cq-mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--cq-navy)}
 
-/* notas y vacíos */
 .cq-postit{position:relative;background:var(--cq-yellow);border:2px solid var(--cq-navy);box-shadow:var(--cq-shadow);padding:22px 20px 18px;transform:rotate(1deg)}
 .cq-postit p{font-family:var(--cq-hand);font-size:1.35rem;line-height:1.3;color:#1d2b3a;margin:6px 0 0}
 .cq-postit .cq-label{color:#4d5560}
@@ -156,7 +140,6 @@ body.cq .cq-sheet-green h2,body.cq .cq-sheet-green h3{color:#fff}
 .cq-empty b{display:block;font-family:var(--cq-head);color:var(--cq-navy);font-size:1.05rem;margin-bottom:4px}
 .cq-empty .cq-btn{margin-top:14px}
 
-/* formularios */
 .cq-form label{display:block;font-family:var(--cq-mono);font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--cq-navy);margin:16px 0 6px}
 .cq-form input,.cq-form select,.cq-input{width:100%;padding:11px 12px;border:2px solid var(--cq-navy);background:#fff;font:500 .95rem var(--cq-body);color:var(--cq-ink);border-radius:0}
 .cq-form input:focus,.cq-form select:focus,.cq-input:focus{outline:3px solid var(--cq-lime);outline-offset:0}
@@ -164,7 +147,6 @@ body.cq .cq-sheet-green h2,body.cq .cq-sheet-green h3{color:#fff}
 .cq-inline .cq-input{flex:1;min-width:0;font-family:var(--cq-mono);text-transform:uppercase;letter-spacing:.08em}
 .cq-narrow{max-width:520px;margin:30px auto}
 
-/* rejillas */
 .cq-grid-main{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:28px;align-items:start}
 .cq-stack{display:grid;gap:26px}
 .cq-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px}
@@ -172,7 +154,6 @@ body.cq .cq-sheet-green h2,body.cq .cq-sheet-green h3{color:#fff}
 @media (max-width:980px){.cq-grid-main{grid-template-columns:1fr}.cq-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.cq-metrics{grid-template-columns:1fr}.cq-sheet{padding:18px}body.cq main.contenedor{padding:20px 16px 44px}.cq-inline{flex-direction:column}}
 
-/* ---------- hero del alumno ---------- */
 .cq-hero{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr);gap:28px;align-items:stretch;margin-top:10px}
 .cq-hero-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;padding-bottom:16px;border-bottom:2px solid var(--cq-line);margin-bottom:18px}
 .cq-hero-head h1{margin:10px 0 4px;font-size:clamp(1.8rem,4vw,2.4rem)}
@@ -191,7 +172,6 @@ body.cq .cq-sheet-green h2,body.cq .cq-sheet-green h3{color:#fff}
 .cq-graph svg{display:block;width:100%;height:auto}
 @media (max-width:980px){.cq-hero{grid-template-columns:1fr}}
 
-/* próxima entrega */
 .cq-next-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
 .cq-next-head h3{margin:0;font-size:1.2rem;display:flex;gap:10px;align-items:center}
 .cq-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border:2px solid var(--cq-navy);background:#eef2f6;padding:10px 14px;margin:16px 0 20px}
@@ -199,7 +179,6 @@ body.cq .cq-sheet-green h2,body.cq .cq-sheet-green h3{color:#fff}
 .cq-next-foot{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
 @media (max-width:620px){.cq-strip{grid-template-columns:1fr}}
 
-/* tarjetas de práctica */
 .cq-practice{display:flex;flex-direction:column;gap:10px;background:#fff;border:2px solid var(--cq-navy);box-shadow:var(--cq-shadow);padding:18px;position:relative}
 .cq-practice-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--cq-mono);font-size:.72rem;font-weight:700}
 .cq-practice h3{margin:4px 0 0;font-size:1.15rem;line-height:1.3}
@@ -214,7 +193,6 @@ body.cq .cq-sheet-green h2,body.cq .cq-sheet-green h3{color:#fff}
 .cq-practice-ribbon{position:absolute;top:-2px;right:-2px;background:var(--cq-navy);color:#fff;font-family:var(--cq-mono);font-size:.62rem;font-weight:700;letter-spacing:.1em;padding:4px 10px}
 .cq-practice .cq-stamp-tilt{align-self:center;margin:6px 0}
 
-/* grupos (docente) */
 .cq-group{display:flex;flex-direction:column;gap:14px}
 .cq-group-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap-reverse}
 .cq-group h3{margin:4px 0 0;font-size:1.3rem;line-height:1.25}
@@ -235,7 +213,6 @@ body.cq .cq-sheet-green h2,body.cq .cq-sheet-green h3{color:#fff}
 .cq-sheet-navy .cq-btn{border-color:#fff;box-shadow:3px 3px 0 #051d38}
 .cq-sheet-navy .cq-hand{color:var(--cq-lime)}
 
-/* expedientes (historial) */
 .cq-record{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 20px;align-items:start}
 .cq-record h3{margin:6px 0 2px;font-size:1.15rem}
 .cq-record-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:2px solid var(--cq-navy)}
@@ -245,12 +222,10 @@ body.cq .cq-sheet-green h2,body.cq .cq-sheet-green h3{color:#fff}
 .cq-record-actions{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap}
 @media (max-width:700px){.cq-record{grid-template-columns:1fr}.cq-record-grid{grid-template-columns:1fr 1fr}.cq-record-grid div:nth-child(2){border-right:0}.cq-record-grid div:nth-child(-n+2){border-bottom:1px solid var(--cq-line)}}
 
-/* filtros */
 .cq-tabs{display:inline-flex;border:2px solid var(--cq-navy);background:#fff;padding:3px;gap:3px;flex-wrap:wrap}
 .cq-tabs button{border:0;background:transparent;font:700 .72rem var(--cq-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--cq-navy);padding:7px 12px;cursor:pointer}
 .cq-tabs button.is-active{background:var(--cq-navy);color:#fff}
 
-/* podio (ranking) */
 .cq-podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:18px;align-items:end;margin:8px 0 30px}
 .cq-podium-item{text-align:center;padding:20px 14px}
 .cq-podium-item .cq-place{font-family:var(--cq-mono);font-weight:700;font-size:2rem;color:var(--cq-navy)}
@@ -260,17 +235,14 @@ body.cq .cq-sheet-green h2,body.cq .cq-sheet-green h3{color:#fff}
 .cq-podium-1 .cq-place{font-size:2.6rem;color:var(--cq-green)}
 @media (max-width:640px){.cq-podium{grid-template-columns:1fr}.cq-podium-1{order:-1}}
 
-/* código grande (grupo creado) */
 .cq-bigcode{font-family:var(--cq-mono);font-size:clamp(1.5rem,6vw,2.3rem);font-weight:700;letter-spacing:.18em;color:var(--cq-navy);
   border:2px dashed var(--cq-navy);background:#f4f7fa;padding:14px;text-align:center;margin:14px 0 20px;word-break:break-all}
 
-/* avisos */
 body.cq .aviso{border-radius:0;border-width:2px;font-weight:500;box-shadow:var(--cq-shadow-sm)}
 body.cq .aviso-ok{border-color:var(--cq-green);background:#e8f8ee}
 body.cq .aviso-error{border-color:var(--cq-red);background:var(--cq-red-bg)}
 body.cq .aviso-info{border-color:var(--cq-navy);background:#eaf1f8}
 
-/* ---------- clases heredadas (páginas no reescritas) ---------- */
 body.cq .btn{border-radius:0;border:2px solid var(--cq-navy);box-shadow:var(--cq-shadow-sm);font-family:var(--cq-body);font-weight:700}
 body.cq .btn-verde{background:var(--cq-green)}
 body.cq .btn-claro{background:#fff}
@@ -281,13 +253,10 @@ body.cq .chip{border-radius:0;font-family:var(--cq-mono);border:1px solid var(--
 body.cq .vacio{border-radius:0;border:2px dashed #8aa0b6}
 body.cq .formulario input,body.cq .formulario select{border-radius:0;border:2px solid var(--cq-navy)}
 
-/* =====================================================================
-   Centro de Control y vistas que reutilizan admin.css
-   ===================================================================== */
 body.cq .admin-panel,body.cq .admin-page{--admin-navy:var(--cq-navy);--admin-green:var(--cq-green)}
 body.cq [class^="admin-"] h1,body.cq [class^="admin-"] h2,body.cq [class^="admin-"] h3{font-family:var(--cq-head)}
 body.cq .admin-kicker,body.cq .admin-eyebrow,body.cq .admin-practice-label{font-family:var(--cq-mono);letter-spacing:.12em;color:var(--cq-muted)}
-/* hojas y tarjetas */
+
 body.cq .admin-hero,body.cq .admin-page-header,body.cq .admin-group-hero,body.cq .admin-card,body.cq .admin-metric,body.cq .admin-table-card,
 body.cq .admin-form-card,body.cq .admin-success-card,body.cq .admin-confirm-card,body.cq .admin-group-card,body.cq .admin-practice-card,
 body.cq .admin-mini-stats article,body.cq .admin-danger-zone,body.cq .admin-action-link,body.cq .admin-action-primary{
@@ -316,7 +285,7 @@ body.cq .admin-metric-track i,body.cq .admin-bar-track i{border-radius:0;backgro
 body.cq .admin-data-badge,body.cq .admin-card-tag,body.cq .admin-header-count,body.cq .admin-result-count{border-radius:0;border:2px solid var(--cq-green);background:#e8f8ee;color:var(--cq-green);font-family:var(--cq-mono)}
 body.cq .admin-donut-hole{border:2px solid var(--cq-navy)}
 body.cq .admin-shortcut{border-radius:0;border-bottom:1px solid var(--cq-line)}
-/* tablas */
+
 body.cq .admin-table-scroll{border:2px solid var(--cq-navy);border-radius:0}
 body.cq .admin-table thead th{background:#e8edf2!important;color:var(--cq-navy)!important;font-family:var(--cq-mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;border-bottom:2px solid var(--cq-navy)}
 body.cq .admin-table tbody td{border-bottom:1px solid var(--cq-line)}
@@ -328,7 +297,7 @@ body.cq .admin-role-tag.role-administrador{background:var(--cq-green);color:#fff
 body.cq .admin-state-tag{border-radius:0;font-family:var(--cq-mono);text-transform:uppercase;letter-spacing:.08em;font-size:.66rem;border:2px solid currentColor}
 body.cq .admin-state-tag.state-on{color:var(--cq-green);background:#e8f8ee}
 body.cq .admin-state-tag.state-off{color:var(--cq-red);background:var(--cq-red-bg);border-style:dashed}
-/* botones y formularios */
+
 body.cq .admin-button,body.cq .admin-group-open,body.cq .admin-copy-button{border-radius:0!important;border:2px solid var(--cq-navy)!important;box-shadow:var(--cq-shadow-sm);font-family:var(--cq-body);font-weight:700}
 body.cq .admin-button-primary{background:var(--cq-green)!important;color:#fff!important}
 body.cq .admin-button-light{background:#fff!important;color:var(--cq-navy)!important}
@@ -352,9 +321,6 @@ body.cq .admin-group-card:nth-child(3n){background:var(--cq-navy)!important;colo
 body.cq .admin-group-card:nth-child(3n) h2,body.cq .admin-group-card:nth-child(3n) strong{color:#fff}
 body.cq .admin-group-card:nth-child(3n) p,body.cq .admin-group-card:nth-child(3n) .admin-group-code span{color:#a8c3dd}
 
-/* =====================================================================
-   Simulador
-   ===================================================================== */
 body.cq .sim-header,body.cq .lab-panel,body.cq .lab-lienzo,body.cq .sim-unavailable{border-radius:0;border:2px solid var(--cq-navy);box-shadow:var(--cq-shadow);background:#fff}
 body.cq .sim-header{background:#fff;padding:22px 24px}
 body.cq .sim-eyebrow,body.cq .sim-step,body.cq .sim-live-label{font-family:var(--cq-mono);letter-spacing:.12em;color:var(--cq-muted)}
@@ -376,7 +342,6 @@ body.cq .resultado{border-radius:0;border:2px solid var(--cq-green);background:#
 body.cq .resultado .xp{font-family:var(--cq-mono)}
 body.cq .resultado .reto-resumen{border-radius:0}
 
-/* ajustes finos */
 .cq-menu{flex-wrap:nowrap}
 .cq-menu a{white-space:nowrap}
 @media (min-width:901px) and (max-width:1320px){

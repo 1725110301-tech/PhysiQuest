@@ -1,4 +1,3 @@
-/* Practica: Tiro parabolico. Reto: caer lo mas cerca posible del blanco. */
 (function (root) {
   'use strict';
   const MC = root.MotorCore, G = 9.81, PPM = 3.4, SUELO = 450, X0 = 50, R = 7, PASO_S = 1 / 60;
@@ -41,7 +40,7 @@
       const e = ctx.estado, b = e.bola, p = b.positionPrev;
       e.rastro.push([b.position.x, b.position.y]);
       e.apice = Math.max(e.apice, (SUELO - R - b.position.y) / PPM);
-      if (b.position.y + R >= SUELO && b.position.y > p.y) {                  // toca el suelo bajando
+      if (b.position.y + R >= SUELO && b.position.y > p.y) {
         const f = (SUELO - (p.y + R)) / ((b.position.y + R) - (p.y + R));
         e.xAterrizaje = p.x + f * (b.position.x - p.x);
         e.tVuelo = ctx.t - (1 - f) * (ctx.dt / 1000);
@@ -71,16 +70,16 @@
       const e = ctx.estado, b = e.bola, o = ctx.objetivo;
       g.beginFill(0x009a44).drawRect(0, SUELO, 800, 30).endFill();
       g.lineStyle(1, 0xffffff, 0.15);
-      for (let m = 0; m <= 210; m += 20) { const x = X0 + m * PPM; g.moveTo(x, SUELO).lineTo(x, 60); }  // eje X cada 20 m
+      for (let m = 0; m <= 210; m += 20) { const x = X0 + m * PPM; g.moveTo(x, SUELO).lineTo(x, 60); }
       g.lineStyle(2, 0xffffff, 0.6).moveTo(X0, SUELO).lineTo(X0, 60);
-      g.lineStyle(0).beginFill(0xff5252).drawRect(X0 + o.x * PPM - 10, SUELO - 6, 20, 6).endFill();      // blanco (+/- 3 m)
-      // vista previa del angulo de lanzamiento
+      g.lineStyle(0).beginFill(0xff5252).drawRect(X0 + o.x * PPM - 10, SUELO - 6, 20, 6).endFill();
+
       const a = ctx.valores.angulo * Math.PI / 180;
       if (ctx.pasos === 0) g.lineStyle(3, 0xffd54a).moveTo(X0, SUELO - R).lineTo(X0 + Math.cos(a) * 50, SUELO - R - Math.sin(a) * 50);
       g.lineStyle(1.5, 0xffd54a, 0.8);
       e.rastro.forEach((p, i) => { if (i === 0) g.moveTo(p[0], p[1]); else g.lineTo(p[0], p[1]); });
       g.lineStyle(0).beginFill(0xffffff).drawCircle(b.position.x, b.position.y, R).endFill();
-      const vx = (b.position.x - b.positionPrev.x) * 5, vy = (b.position.y - b.positionPrev.y) * 5;      // vector velocidad
+      const vx = (b.position.x - b.positionPrev.x) * 5, vy = (b.position.y - b.positionPrev.y) * 5;
       if (ctx.pasos > 0) g.lineStyle(2.5, 0xff5252).moveTo(b.position.x, b.position.y).lineTo(b.position.x + vx, b.position.y + vy);
     }
   });

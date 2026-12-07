@@ -13,7 +13,6 @@ code{background:#e8ebf0;padding:2px 6px;border-radius:6px;font-size:.92em}
 .nota{font-size:.85rem;color:#667085}
 .centrado{text-align:center}.der{text-align:right;white-space:nowrap}
 
-/* navbar */
 .navbar{background:var(--azul);color:var(--blanco);position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .navbar-in{max-width:1100px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .marca{display:flex;align-items:center;gap:10px;color:var(--blanco);text-decoration:none;font-weight:600}
@@ -33,7 +32,6 @@ code{background:#e8ebf0;padding:2px 6px;border-radius:6px;font-size:.92em}
   .marca-txt{font-size:.85rem}
 }
 
-/* botones */
 .btn{display:inline-block;border:0;border-radius:10px;padding:11px 20px;font:600 .95rem 'Poppins',Arial,sans-serif;cursor:pointer;text-decoration:none;text-align:center;transition:transform .08s,background .15s}
 .btn:active{transform:scale(.97)}
 .btn-verde{background:var(--verde);color:#fff}.btn-verde:hover{background:var(--verde-osc)}
@@ -43,7 +41,6 @@ code{background:#e8ebf0;padding:2px 6px;border-radius:6px;font-size:.92em}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .btn:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #7cc7a0;outline-offset:2px}
 
-/* tarjetas y rejillas */
 .tarjeta{background:var(--blanco);border-radius:var(--radio);padding:20px;box-shadow:0 1px 3px rgba(16,24,40,.08)}
 a.enlace{text-decoration:none;color:inherit;transition:transform .12s,box-shadow .12s;border-top:4px solid var(--verde)}
 a.enlace:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,51,102,.15)}
@@ -52,7 +49,6 @@ a.enlace:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,51,102,.1
 .lista li{background:#fff;border-radius:10px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .practica-alumno{display:flex;flex-direction:column;align-items:flex-start;gap:8px}.practica-alumno h3{margin:2px 0}.practica-alumno p{margin:0;font-size:.84rem}.practica-alumno .nota{line-height:1.5}.practica-alumno .btn{margin-top:3px}
 
-/* formularios */
 .formulario label{display:block;font-weight:500;margin:14px 0 6px}
 .formulario input,.formulario select,.en-linea input{width:100%;padding:11px 12px;border:1px solid var(--borde);border-radius:10px;font:inherit;background:#fff}
 .formulario button[type=submit].btn-block{margin-top:20px}
@@ -65,7 +61,6 @@ a.enlace:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,51,102,.1
 .codigo{font-size:1.8rem;font-weight:700;letter-spacing:4px;color:var(--azul);background:var(--gris);border-radius:10px;padding:10px;word-break:break-all}
 .datos{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 0}.datos dt{color:#667085}.datos dd{margin:0;word-break:break-all}
 
-/* avisos y chips */
 .aviso{border-radius:10px;padding:12px 16px;margin:0 0 16px;border:1px solid}
 .aviso-ok{background:#e8f6ee;border-color:#9bd3b3;color:#0b5c2e}
 .aviso-error{background:#fdecec;border-color:#f1a9a9;color:#8c1d1d}
@@ -73,7 +68,6 @@ a.enlace:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,51,102,.1
 .chip{display:inline-block;padding:3px 10px;border-radius:99px;background:#e8ebf0;font-size:.8rem;font-weight:600}
 .chip-ok{background:#d6f0e0;color:#0b5c2e}
 
-/* tablas (el scroll horizontal queda dentro del contenedor, no en la pagina) */
 .tabla-scroll{overflow-x:auto;background:#fff;border-radius:var(--radio);box-shadow:0 1px 3px rgba(16,24,40,.08)}
 table{border-collapse:collapse;width:100%;min-width:320px}
 th,td{padding:11px 14px;text-align:left;border-bottom:1px solid #edf0f4}
@@ -82,7 +76,6 @@ tbody tr:last-child td{border-bottom:0}
 tr.yo td{background:#e8f6ee;font-weight:600}
 .zona-peligro{margin-top:36px;padding-top:16px;border-top:1px solid var(--borde)}
 
-/* hero */
 .hero{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:center;background:linear-gradient(135deg,var(--azul),#0a4d8c);color:#fff;border-radius:20px;padding:40px 32px;overflow:hidden}
 .hero h1{color:#fff;font-size:clamp(1.7rem,5vw,2.6rem)}
 .etiqueta{display:inline-block;background:rgba(255,255,255,.15);padding:4px 12px;border-radius:99px;font-size:.8rem;margin:0}

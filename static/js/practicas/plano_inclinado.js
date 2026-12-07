@@ -1,4 +1,3 @@
-/* Practica: Plano inclinado con friccion. Reto: que el bloque recorra el plano en t segundos. */
 (function (root) {
   'use strict';
   const M_applyForce = (ctx, b, fx, fy) => ctx.M.Body.applyForce(b, b.position, { x: fx, y: fy });
@@ -36,11 +35,11 @@
       const M = ctx.M, v = ctx.valores, a = v.angulo * Math.PI / 180, mu = v.friccion;
       ctx.engine.gravity.x = 0; ctx.engine.gravity.y = 1; ctx.engine.gravity.scale = G * PPM / 1e6;
       const longitud = v.longitud * PPM;
-      const tx = Math.cos(a), ty = Math.sin(a), nx = Math.sin(a), ny = -Math.cos(a);        // tangente y normal (hacia arriba)
+      const tx = Math.cos(a), ty = Math.sin(a), nx = Math.sin(a), ny = -Math.cos(a);
       const arriba = { x: X0, y: SUELO - longitud * ty }, abajo = { x: X0 + longitud * tx, y: SUELO };
       const mx = (arriba.x + abajo.x) / 2 - nx * GROSOR / 2, my = (arriba.y + abajo.y) / 2 - ny * GROSOR / 2;
       const plano = M.Bodies.rectangle(mx, my, longitud + 60, GROSOR, { isStatic: true, angle: a, friction: 0, frictionStatic: 0 });
-      const inicio = 25;                                                                      // px desde la cima
+      const inicio = 25;
       const sx = arriba.x + tx * inicio + nx * (ALTO / 2 + 0.5), sy = arriba.y + ty * inicio + ny * (ALTO / 2 + 0.5);
       const bloque = M.Bodies.rectangle(sx, sy, ANCHO, ALTO, { angle: a, friction: 0, frictionStatic: 0, frictionAir: 0, restitution: 0 });
       M.Body.setMass(bloque, v.masa);
@@ -48,28 +47,26 @@
       return { plano, bloque, arriba, abajo, longitud, inicio: { x: sx, y: sy }, tx, ty, tLlegada: null, vFinal: 0, atascado: false, quieto: 0 };
     },
 
-    /* Friccion de Coulomb (cinetica = estatica = mu). Se aplica antes de cada paso de Matter.js.
-       Matter.js usa su propio modelo de friccion (no es Coulomb), por eso la calculamos aqui. */
     antes(ctx) {
       const e = ctx.estado, b = e.bloque, v = ctx.valores, a = v.angulo * Math.PI / 180;
-      const k = PPM / 1e6;                                   // m/s^2 -> px/ms^2
-      const vt = (b.position.x - b.positionPrev.x) * e.tx + (b.position.y - b.positionPrev.y) * e.ty;   // px/paso sobre el plano
+      const k = PPM / 1e6;
+      const vt = (b.position.x - b.positionPrev.x) * e.tx + (b.position.y - b.positionPrev.y) * e.ty;
       const pesoT = G * Math.sin(a), roce = v.friccion * G * Math.cos(a);
-      let ft;                                                // aceleracion de friccion a lo largo de la tangente (m/s^2)
-      if (Math.abs(vt) < 1e-3 && pesoT <= roce) ft = -pesoT;            // reposo: la friccion estatica equilibra el peso
-      else ft = -(vt >= 0 ? 1 : -1) * roce;                             // deslizando: se opone al movimiento
+      let ft;
+      if (Math.abs(vt) < 1e-3 && pesoT <= roce) ft = -pesoT;
+      else ft = -(vt >= 0 ? 1 : -1) * roce;
       M_applyForce(ctx, b, ft * b.mass * k * e.tx, ft * b.mass * k * e.ty);
     },
 
     paso(ctx) {
       const e = ctx.estado, b = e.bloque;
-      const recorrido = (b.position.x - e.inicio.x) * e.tx + (b.position.y - e.inicio.y) * e.ty;   // px sobre el plano
+      const recorrido = (b.position.x - e.inicio.x) * e.tx + (b.position.y - e.inicio.y) * e.ty;
       const vel = Math.hypot(b.position.x - b.positionPrev.x, b.position.y - b.positionPrev.y);
       e.quieto = vel < 0.01 ? e.quieto + 1 : 0;
-      if (recorrido >= e.longitud - 25 - ANCHO / 2) {                                         // llego a la base
+      if (recorrido >= e.longitud - 25 - ANCHO / 2) {
         e.tLlegada = ctx.t; e.vFinal = vel * 60 / PPM; return true;
       }
-      if (e.quieto > 180) { e.atascado = true; e.tLlegada = null; return true; }              // 3 s sin moverse
+      if (e.quieto > 180) { e.atascado = true; e.tLlegada = null; return true; }
       return false;
     },
 

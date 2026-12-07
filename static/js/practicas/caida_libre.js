@@ -1,4 +1,3 @@
-/* Practica: Caida libre. Reto: soltar la esfera desde la altura que la haga tardar t segundos. */
 (function (root) {
   'use strict';
   const MC = root.MotorCore, G = 9.81, PPM = 4.2, SUELO = 450, X = 400, R = 12;
@@ -36,10 +35,10 @@
     },
 
     paso(ctx) {
-      const b = ctx.estado.bola, vy = b.position.y - b.positionPrev.y;      // px por paso
+      const b = ctx.estado.bola, vy = b.position.y - b.positionPrev.y;
       if (b.position.y + R >= SUELO) {
         const exceso = b.position.y + R - SUELO;
-        ctx.estado.tCaida = ctx.t + 0.5 * ctx.dt / 1000 - (exceso / vy) * (ctx.dt / 1000);        // interpolacion al instante del contacto
+        ctx.estado.tCaida = ctx.t + 0.5 * ctx.dt / 1000 - (exceso / vy) * (ctx.dt / 1000);
         ctx.estado.vImpacto = G * ctx.estado.tCaida;
         return true;
       }
@@ -60,13 +59,13 @@
 
     dibujar(g, ctx) {
       const b = ctx.estado.bola;
-      g.beginFill(0x009a44).drawRect(0, SUELO, 800, 30).endFill();                          // suelo
+      g.beginFill(0x009a44).drawRect(0, SUELO, 800, 30).endFill();
       g.lineStyle(1, 0xffffff, 0.15);
-      for (let m = 0; m <= 100; m += 10) { const y = SUELO - m * PPM; g.moveTo(40, y).lineTo(760, y); }   // eje Y (cada 10 m)
+      for (let m = 0; m <= 100; m += 10) { const y = SUELO - m * PPM; g.moveTo(40, y).lineTo(760, y); }
       g.lineStyle(2, 0xffffff, 0.6).moveTo(40, SUELO).lineTo(40, SUELO - 100 * PPM);
-      g.lineStyle(1, 0xffd54a, 0.5).moveTo(X, SUELO - ctx.valores.altura * PPM).lineTo(X, SUELO);          // trayectoria
+      g.lineStyle(1, 0xffd54a, 0.5).moveTo(X, SUELO - ctx.valores.altura * PPM).lineTo(X, SUELO);
       g.lineStyle(0).beginFill(0xffffff).drawCircle(b.position.x, b.position.y, R).endFill();
-      const v = (b.position.y - b.positionPrev.y) * 4;                                       // vector de velocidad
+      const v = (b.position.y - b.positionPrev.y) * 4;
       if (v > 1) g.lineStyle(3, 0xff5252).moveTo(b.position.x + 22, b.position.y).lineTo(b.position.x + 22, b.position.y + v);
     }
   });

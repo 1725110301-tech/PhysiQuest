@@ -1,4 +1,3 @@
-/* Interacciones pequeñas de las pantallas internas: copiar códigos y filtrar tarjetas. */
 document.addEventListener('DOMContentLoaded', function () {
   document.querySelectorAll('[data-copiar]').forEach(function (boton) {
     boton.addEventListener('click', function () {

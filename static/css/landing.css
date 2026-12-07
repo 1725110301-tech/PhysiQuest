@@ -16,7 +16,6 @@
 @media(max-width:650px){.landing-tabs{gap:15px;overflow:auto;white-space:nowrap}.landing-tabs a{font-size:.68rem}.landing-tabs .landing-tab-action{padding:7px 11px}.landing-hero{grid-template-columns:1fr;padding:34px 0 52px;gap:30px}.landing-hero h1{font-size:4.35rem}.landing-lead{font-size:.88rem}.landing-visual,.landing-photo{height:315px;min-height:315px}.landing-graph-card{left:-5px;bottom:14px;width:min(335px,86%)}.landing-coordinate{right:9px;top:10px}.landing-visual-caption{right:3px}.landing-practices,.landing-ranking{padding:52px 0}.landing-section-heading{grid-template-columns:1fr;gap:12px}.landing-section-heading>p{margin:0;max-width:none}.landing-practice-grid{grid-template-columns:1fr}.landing-practice-card{min-height:245px}.landing-how{grid-template-columns:1fr;gap:22px;padding:38px 22px}.ranking-heading{align-items:stretch;flex-direction:column}.ranking-select-label{min-width:0}.ranking-board{padding:16px}.ranking-locked{flex-wrap:wrap}.landing-footer{align-items:flex-start;flex-direction:column;gap:8px}}
 @media(prefers-reduced-motion:reduce){.landing-practice-card,.landing-button{transition:none}}
 
-/* Public institutional ranking and layout aligned with the supplied references. */
 .landing-body>.footer{display:none}
 body.landing-body main.contenedor{max-width:1280px;padding:8px 22px 0}
 .landing-footer{margin-left:-22px;margin-right:-22px;padding-left:22px;padding-right:22px}
