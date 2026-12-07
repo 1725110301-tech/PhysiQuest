@@ -3,25 +3,48 @@ $var titulo: $a['practicas']['nombre']
 $var extra_head: <link rel="stylesheet" href="/static/css/simulador.css">
 $ demo = u['rol'] != 'alumno'
 <section class="sim-page">
-  <header class="sim-header"><div><span class="sim-eyebrow">LABORATORIO VIRTUAL · FÍSICA INTERACTIVA</span><h1>$a['practicas']['nombre']</h1><p>
+  <nav class="sim-breadcrumb" aria-label="Ruta">
+    $if demo:
+      <a href="/practicas">Catálogo de prácticas</a>
+    $else:
+      <a href="/asignaciones">Mis prácticas</a>
+    <span aria-hidden="true">/</span><span>$a['practicas']['nombre']</span>
+  </nav>
+  <header class="sim-header"><div><span class="sim-eyebrow"><i></i> LABORATORIO VIRTUAL · FÍSICA INTERACTIVA</span><h1>$a['practicas']['nombre']</h1><p>
     $if demo:
       Vista previa para explorar el simulador; este resultado no se guarda.
     $else:
       Modifica las variables, resuelve el reto y mira si tu predicción coincide con el resultado físico.
-    </p></div><div class="sim-xp-badge"><strong>$a['practicas']['puntuacion_maxima']</strong><span>XP máx.</span></div></header>
+    </p><div class="sim-header-facts"><span><b>01</b> Ajusta variables</span><span><b>02</b> Predice</span><span><b>03</b> Experimenta</span></div></div><div class="sim-xp-badge"><span>RECOMPENSA MÁXIMA</span><strong>$a['practicas']['puntuacion_maxima']</strong><small>XP por reto</small></div></header>
   $if not clave:
     <div class="sim-unavailable" role="alert"><span>⚠</span><div><b>Este simulador todavía no está disponible</b><p>El administrador debe vincular esta práctica con uno de los simuladores interactivos del laboratorio.</p></div></div>
   $else:
     <section id="lab" class="lab" data-clave="$clave" data-asignacion="$hash_asig" data-max="$a['practicas']['puntuacion_maxima']" data-demo="$(1 if demo else 0)" data-csrf="$csrf()">
-      <div class="lab-lienzo"><div class="lab-canvas-label"><span>SIMULACIÓN EN VIVO</span><i></i></div><div id="lienzo"></div><div class="lab-legend"><span><i></i> Cuerpo</span><span><i></i> Trayectoria / vector</span></div></div>
+      <div class="lab-lienzo"><div class="lab-canvas-toolbar"><div class="lab-canvas-label"><i></i><span data-lab-status>LISTO PARA EXPERIMENTAR</span></div><div class="lab-canvas-tools"><span class="lab-engine-tag">MOTOR FÍSICO · 60 Hz</span><button id="btn-evidencia" class="lab-tool-btn" type="button" title="Descargar la simulación como imagen"><span aria-hidden="true">↧</span> Guardar evidencia</button></div></div><div id="lienzo"></div><div class="lab-canvas-footer"><div class="lab-legend"><span><i></i> Cuerpo</span>
+        $if clave == 'tiro_parabolico':
+          <span><i></i> Trayectoria y zona objetivo</span>
+        $elif clave == 'plano_inclinado':
+          <span><i></i> Fuerzas y vectores</span>
+        $else:
+          <span><i></i> Altura y velocidad</span>
+        </div><span class="lab-scale-note">MODELO FÍSICO · g = 9.81 m/s²</span></div></div>
       <aside class="lab-panel">
-        <div class="sim-panel-heading"><span class="sim-step">TU DESAFÍO</span><h2>Experimenta y descubre</h2></div>
+        <div class="sim-panel-heading"><span class="sim-step"><i></i> TU DESAFÍO</span><h2>Experimenta y descubre</h2><p>Ajusta las condiciones, escribe tu predicción y observa el resultado.</p></div>
         <div id="reto" class="reto" aria-live="polite"></div>
         <div id="controles" class="controles"></div>
-        <div class="lab-botones"><button id="btn-ejecutar" class="btn btn-verde" type="button">▶ Ejecutar experimento</button><button id="btn-reiniciar" class="btn btn-claro" type="button">↻ Reiniciar</button><button id="btn-nuevo-reto" class="btn btn-claro" type="button">Nuevo reto</button></div>
+        <div class="lab-botones"><button id="btn-ejecutar" class="btn btn-verde" type="button"><span aria-hidden="true">▶</span> Ejecutar experimento</button><button id="btn-pausar" class="btn btn-claro" type="button" hidden><span aria-hidden="true">Ⅱ</span> Pausar</button><button id="btn-reiniciar" class="btn btn-claro" type="button"><span aria-hidden="true">↻</span> Repetir</button><button id="btn-nuevo-reto" class="btn btn-claro" type="button"><span aria-hidden="true">✳</span> Nuevo reto</button></div>
+        <div class="sim-progress" aria-live="polite"><div><span data-progress-label>PROGRESO DEL EXPERIMENTO</span><b data-progress-time>0.00 s</b></div><span class="sim-progress-track"><i data-progress-bar></i></span></div>
         <div class="sim-live-label"><span></span> MEDICIONES EN TIEMPO REAL</div>
         <div id="telemetria" class="telemetria" aria-live="polite"></div>
         <div id="resultado" class="resultado" aria-live="polite"></div>
+        <details class="sim-guide"><summary><span>¿Qué debes observar?</span><b aria-hidden="true">＋</b></summary><div>
+          $if clave == 'caida_libre':
+            <p>Compara la altura con el tiempo de caída. La masa no cambia el movimiento: observa cómo la gravedad acelera la esfera.</p><span class="sim-formula">h = ½ g t² <i>·</i> v = g t</span>
+          $elif clave == 'tiro_parabolico':
+            <p>Observa la trayectoria, el punto más alto y la distancia donde aterriza. El ángulo y la rapidez inicial cambian el alcance.</p><span class="sim-formula">x = v₀ cos(θ) · t <i>·</i> g = 9.81 m/s²</span>
+          $elif clave == 'plano_inclinado':
+            <p>Compara la inclinación y la fricción. Si la componente de la gravedad no vence el rozamiento, el bloque no se desliza.</p><span class="sim-formula">a = g (sin θ − μ cos θ)</span>
+        </div></details>
       </aside>
     </section>
 </section>

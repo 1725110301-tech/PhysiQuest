@@ -58,15 +58,34 @@
     },
 
     dibujar(g, ctx) {
-      const b = ctx.estado.bola;
-      g.beginFill(0x009a44).drawRect(0, SUELO, 800, 30).endFill();
-      g.lineStyle(1, 0xffffff, 0.15);
+      const b = ctx.estado.bola, objetivoAltura = 0.5 * G * ctx.objetivo.t * ctx.objetivo.t;
+      g.beginFill(0x061c32, 0.22).drawRect(0, 0, 800, SUELO).endFill();
+      g.lineStyle(1, 0x91b4cc, 0.08);
+      for (let x = 40; x <= 760; x += 40) g.moveTo(x, 42).lineTo(x, SUELO);
       for (let m = 0; m <= 100; m += 10) { const y = SUELO - m * PPM; g.moveTo(40, y).lineTo(760, y); }
-      g.lineStyle(2, 0xffffff, 0.6).moveTo(40, SUELO).lineTo(40, SUELO - 100 * PPM);
-      g.lineStyle(1, 0xffd54a, 0.5).moveTo(X, SUELO - ctx.valores.altura * PPM).lineTo(X, SUELO);
-      g.lineStyle(0).beginFill(0xffffff).drawCircle(b.position.x, b.position.y, R).endFill();
-      const v = (b.position.y - b.positionPrev.y) * 4;
-      if (v > 1) g.lineStyle(3, 0xff5252).moveTo(b.position.x + 22, b.position.y).lineTo(b.position.x + 22, b.position.y + v);
+      g.lineStyle(2, 0x8aaac1, 0.65).moveTo(40, SUELO).lineTo(40, SUELO - 100 * PPM);
+      g.lineStyle(1, 0xffd54a, 0.56).moveTo(X, SUELO - ctx.valores.altura * PPM).lineTo(X, SUELO);
+      // Marca la altura teórica que cumpliría el tiempo objetivo del reto.
+      if (objetivoAltura <= 100) {
+        const yObjetivo = SUELO - objetivoAltura * PPM;
+        g.lineStyle(2, 0x47dc91, 0.75);
+        for (let x = 50; x < 760; x += 18) g.moveTo(x, yObjetivo).lineTo(Math.min(x + 9, 760), yObjetivo);
+        g.lineStyle(2, 0x47dc91, 0.85).drawCircle(X, yObjetivo, 7);
+      }
+      g.beginFill(0x071b2d).drawRect(0, SUELO, 800, 30).endFill();
+      g.beginFill(0x0a9b51).drawRect(0, SUELO, 800, 5).endFill();
+      g.lineStyle(1, 0x91b4cc, 0.16);
+      for (let x = 0; x < 800; x += 24) g.moveTo(x, SUELO + 14).lineTo(x + 10, SUELO + 30);
+      g.lineStyle(0).beginFill(0x031321, 0.42).drawEllipse(b.position.x + 2, SUELO - 2, 15, 4).endFill();
+      g.lineStyle(3, 0x71e8a3, 0.18).beginFill(0x19a75c).drawCircle(b.position.x, b.position.y, R + 5).endFill();
+      g.lineStyle(2, 0xd9ffea, 0.95).beginFill(0x20bd69).drawCircle(b.position.x, b.position.y, R).endFill();
+      const v = (b.position.y - b.positionPrev.y) * 4;                                       // vector de velocidad
+      if (v > 1) {
+        const largo = Math.min(75, v);
+        g.lineStyle(3, 0xff775f).moveTo(b.position.x + 23, b.position.y).lineTo(b.position.x + 23, b.position.y + largo);
+        g.lineStyle(3, 0xff775f).moveTo(b.position.x + 23, b.position.y + largo).lineTo(b.position.x + 17, b.position.y + largo - 8);
+        g.lineStyle(3, 0xff775f).moveTo(b.position.x + 23, b.position.y + largo).lineTo(b.position.x + 29, b.position.y + largo - 8);
+      }
     }
   });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -90,12 +90,38 @@
 
     dibujar(g, ctx) {
       const e = ctx.estado, b = e.bloque, v = b.vertices;
-      g.lineStyle(0).beginFill(0x5b7ea6).drawPolygon(e.plano.vertices.reduce((acc, p) => acc.concat([p.x, p.y]), [])).endFill();
-      g.beginFill(0x009a44).drawRect(0, SUELO, 800, 30).endFill();
-      g.lineStyle(2, 0xffffff, 0.6).moveTo(e.arriba.x, e.arriba.y).lineTo(e.abajo.x, e.abajo.y).lineTo(e.arriba.x, e.abajo.y).lineTo(e.arriba.x, e.arriba.y);
+      g.beginFill(0x061c32, 0.22).drawRect(0, 0, 800, SUELO).endFill();
+      g.lineStyle(1, 0x91b4cc, 0.08);
+      for (let x = 40; x < 780; x += 40) g.moveTo(x, 45).lineTo(x, SUELO);
+      for (let y = 80; y < SUELO; y += 40) g.moveTo(30, y).lineTo(780, y);
+      g.lineStyle(0).beginFill(0x284766).drawPolygon(e.plano.vertices.reduce((acc, p) => acc.concat([p.x, p.y]), [])).endFill();
+      g.lineStyle(1, 0xa9c2d5, 0.55).drawPolygon(e.plano.vertices.reduce((acc, p) => acc.concat([p.x, p.y]), []));
+      g.beginFill(0x071b2d).drawRect(0, SUELO, 800, 30).endFill();
+      g.beginFill(0x0a9b51).drawRect(0, SUELO, 800, 5).endFill();
+      g.lineStyle(2, 0x8aaac1, 0.72).moveTo(e.arriba.x, e.arriba.y).lineTo(e.abajo.x, e.abajo.y).lineTo(e.abajo.x, e.arriba.y).lineTo(e.arriba.x, e.arriba.y);
+      // Divisiones de distancia sobre el plano y marca de inicio.
+      const distancia = Math.max(1, Math.floor(e.longitud / PPM));
+      for (let m = 0; m <= distancia; m += Math.max(1, Math.ceil(distancia / 8))) {
+        const d = m * PPM, x = e.arriba.x + e.tx * d, y = e.arriba.y + e.ty * d;
+        g.lineStyle(1, 0xe0edf5, 0.45).moveTo(x, y).lineTo(x + e.nx * 7, y + e.ny * 7);
+      }
+      g.lineStyle(2, 0x47dc91, 0.85).drawCircle(e.inicio.x, e.inicio.y, 5);
       g.lineStyle(0).beginFill(0xffd54a).drawPolygon(v.reduce((acc, p) => acc.concat([p.x, p.y]), [])).endFill();
+      g.lineStyle(3, 0xffefad, 0.95).drawPolygon(v.reduce((acc, p) => acc.concat([p.x, p.y]), []));
+
+      const flecha = (x1, y1, x2, y2, color) => {
+        const dx = x2 - x1, dy = y2 - y1, ang = Math.atan2(dy, dx), punta = 7;
+        g.lineStyle(2.5, color, 0.95).moveTo(x1, y1).lineTo(x2, y2);
+        g.lineStyle(2.5, color, 0.95).moveTo(x2, y2).lineTo(x2 - punta * Math.cos(ang - 0.55), y2 - punta * Math.sin(ang - 0.55));
+        g.lineStyle(2.5, color, 0.95).moveTo(x2, y2).lineTo(x2 - punta * Math.cos(ang + 0.55), y2 - punta * Math.sin(ang + 0.55));
+      };
+      const a = ctx.valores.angulo * Math.PI / 180, mu = ctx.valores.friccion;
+      const pesoT = G * Math.sin(a), roce = mu * G * Math.cos(a);
+      flecha(b.position.x + 4, b.position.y - 2, b.position.x + 4, b.position.y + 34, 0xff775f); // peso
+      flecha(b.position.x + 3, b.position.y + 3, b.position.x + 26 * e.tx, b.position.y + 26 * e.ty, 0x55e69a); // componente paralela
+      if (ctx.pasos === 0 || Math.abs(pesoT) > roce) flecha(b.position.x - 2, b.position.y - 3, b.position.x - 22 * e.tx, b.position.y - 22 * e.ty, 0x67c8ff); // fricción
       const vx = (b.position.x - b.positionPrev.x) * 6, vy = (b.position.y - b.positionPrev.y) * 6;
-      if (ctx.pasos > 0) g.lineStyle(2.5, 0xff5252).moveTo(b.position.x, b.position.y).lineTo(b.position.x + vx, b.position.y + vy);
+      if (ctx.pasos > 0 && Math.hypot(vx, vy) > 1) flecha(b.position.x, b.position.y, b.position.x + vx, b.position.y + vy, 0xff5252);
     }
   });
 })(typeof window !== 'undefined' ? window : globalThis);

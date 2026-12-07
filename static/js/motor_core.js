@@ -54,9 +54,22 @@
     const $ = id => el.querySelector('#' + id);
     const cont = $('lienzo'), panelControles = $('controles'), panelTele = $('telemetria'),
           panelRes = $('resultado'), btnEjecutar = $('btn-ejecutar'), btnReiniciar = $('btn-reiniciar'),
-          btnNuevoReto = $('btn-nuevo-reto'), reto = $('reto');
+          btnNuevoReto = $('btn-nuevo-reto'), btnPausar = $('btn-pausar'), btnEvidencia = $('btn-evidencia'),
+          reto = $('reto'), etiquetaEstado = $('[data-lab-status]'), barraProgreso = $('[data-progress-bar]'),
+          tiempoProgreso = $('[data-progress-time]'), etiquetaProgreso = $('[data-progress-label]');
     const mostrarReto = () => { reto.textContent = def.retoTexto ? def.retoTexto(objetivo, valores) : 'Explora el simulador y compara tu predicción con el resultado.'; };
     mostrarReto();
+
+    function setEstadoVisual(estado) {
+      el.dataset.estado = estado;
+      if (etiquetaEstado) etiquetaEstado.textContent = ({ listo: 'LISTO PARA EXPERIMENTAR', corriendo: 'EXPERIMENTO EN CURSO', pausado: 'EXPERIMENTO EN PAUSA', terminado: 'MEDICIÓN COMPLETADA' })[estado] || estado.toUpperCase();
+      if (btnPausar) {
+        btnPausar.hidden = estado !== 'corriendo' && estado !== 'pausado';
+        btnPausar.innerHTML = estado === 'pausado' ? '<span aria-hidden="true">▶</span> Continuar' : '<span aria-hidden="true">Ⅱ</span> Pausar';
+        btnPausar.setAttribute('aria-label', estado === 'pausado' ? 'Continuar experimento' : 'Pausar experimento');
+      }
+      if (etiquetaProgreso) etiquetaProgreso.textContent = estado === 'terminado' ? 'EXPERIMENTO COMPLETADO' : estado === 'pausado' ? 'EXPERIMENTO EN PAUSA' : 'PROGRESO DEL EXPERIMENTO';
+    }
 
     const app = new PIXI.Application({ width: MUNDO.ancho, height: MUNDO.alto, backgroundColor: 0x0f2744,
       antialias: true, resolution: window.devicePixelRatio || 1, autoDensity: true });
@@ -96,12 +109,12 @@
     });
     def.controles.forEach(c => {
       const fila = document.createElement('div'); fila.className = 'control';
-      fila.innerHTML = `<label for="c-${c.id}">${c.etiqueta}${c.unidad ? ' <span class="unidad">(' + c.unidad + ')</span>' : ''}</label>
+      fila.innerHTML = `<div class="control-heading"><label for="c-${c.id}">${c.etiqueta}${c.unidad ? ' <span class="unidad">(' + c.unidad + ')</span>' : ''}</label><output class="control-output" for="r-${c.id} c-${c.id}">${c.valor}${c.unidad ? ' ' + c.unidad : ''}</output></div>
         <div class="control-campos"><input type="range" id="r-${c.id}" min="${c.min}" max="${c.max}" step="${c.paso}" value="${c.valor}" aria-label="${c.etiqueta}">
         <input type="number" id="c-${c.id}" min="${c.min}" max="${c.max}" step="${c.paso}" value="${c.valor}" inputmode="decimal"></div>
         <small class="error-campo" id="e-${c.id}" hidden>Valor fuera de rango</small>`;
       panelControles.appendChild(fila);
-      const rango = fila.querySelector('#r-' + c.id), num = fila.querySelector('#c-' + c.id), err = fila.querySelector('#e-' + c.id);
+      const rango = fila.querySelector('#r-' + c.id), num = fila.querySelector('#c-' + c.id), err = fila.querySelector('#e-' + c.id), output = fila.querySelector('.control-output');
       function aplicar(texto, desdeRango) {
         const v = Number(texto);
         const ok = texto !== '' && Number.isFinite(v) && v >= c.min && v <= c.max;
@@ -109,6 +122,8 @@
         if (!ok) { invalidos.add(c.id); } else {
           invalidos.delete(c.id); valores[c.id] = v;
           if (desdeRango) num.value = v; else rango.value = v;
+          output.value = `${v}${c.unidad ? ' ' + c.unidad : ''}`;
+          output.textContent = output.value;
           mostrarReto();
           if (estado === 'listo') { ctx = crearContexto(def, valores, objetivo, max); }
         }
@@ -118,6 +133,19 @@
       num.addEventListener('input', () => aplicar(num.value, false));
     });
     const bloquear = b => panelControles.querySelectorAll('input').forEach(i => { i.disabled = b; });
+
+    if (btnEvidencia) btnEvidencia.addEventListener('click', () => {
+      const canvas = app.view;
+      if (!canvas || !canvas.toBlob) return;
+      canvas.toBlob(blob => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob), link = document.createElement('a');
+        link.href = url;
+        link.download = `physiquest-${el.dataset.clave}-${new Date().toISOString().slice(0, 10)}.png`;
+        document.body.appendChild(link); link.click(); link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }, 'image/png');
+    });
 
     function telemetria() {
       panelTele.innerHTML = def.telemetria(ctx).map(([k, v]) => `<div><span>${k}</span><strong>${v}</strong></div>`).join('');
@@ -130,8 +158,15 @@
       r.xp = def.puntuar ? def.puntuar(ctx, predicha, max) : Math.round(max * precision(predicha, real));
       const resumenReto = def.resumenReto ? def.resumenReto(ctx) : '';
       panelRes.className = 'resultado visible';
-      panelRes.innerHTML = `<p>${r.mensaje}</p>${resumenReto ? `<p class="reto-resumen">${resumenReto}</p>` : ''}<p>Tu predicción: ${predicha.toFixed(2)} ${def.prediccion.unidad} · Resultado medido: ${Number.isFinite(real) ? real.toFixed(2) : 'sin medición'} ${def.prediccion.unidad}</p><p class="xp">+${r.xp} XP <small>de ${max}</small></p><p class="xp-rule">Los puntos combinan qué tan cerca quedaste del reto y la precisión de tu predicción.</p><p class="srv" id="srv"></p>`;
+      const mediciones = Object.entries(r.telemetria || {}).map(([key, value]) => {
+        const nombre = key.replace(/_ms2$/, ' (m/s²)').replace(/_ms$/, ' (m/s)').replace(/_kg$/, ' (kg)').replace(/_m$/, ' (m)').replace(/_s$/, ' (s)').replace(/_/g, ' ');
+        const mostrado = typeof value === 'number' ? value.toLocaleString('es-MX', { maximumFractionDigits: 2 }) : value === null ? '—' : String(value);
+        return `<div><span>${nombre}</span><b>${mostrado}</b></div>`;
+      }).join('');
+      panelRes.className = 'resultado visible';
+      panelRes.innerHTML = `<div class="resultado-heading"><span>BITÁCORA DEL EXPERIMENTO</span><b>✓ LISTA</b></div><p class="resultado-mensaje">${r.mensaje}</p>${resumenReto ? `<p class="reto-resumen">${resumenReto}</p>` : ''}<div class="resultado-comparacion"><div><span>TU PREDICCIÓN</span><b>${predicha.toFixed(2)} ${def.prediccion.unidad}</b></div><i aria-hidden="true">→</i><div><span>MEDICIÓN</span><b>${Number.isFinite(real) ? real.toFixed(2) : 'sin medición'} ${def.prediccion.unidad}</b></div></div><div class="resultado-mediciones">${mediciones}</div><p class="xp">+${r.xp} XP <small>de ${max}</small></p><p class="xp-rule">Los puntos combinan qué tan cerca quedaste del reto y la precisión de tu predicción.</p><p class="srv" id="srv"></p>`;
       btnEjecutar.disabled = true;
+      setEstadoVisual('terminado');
       if (demo) { $('srv').textContent = 'Vista previa: este intento no se guarda.'; return; }
       $('srv').textContent = 'Guardando intento…';
       fetch('/api/intentos', {
@@ -147,11 +182,17 @@
       if (estado !== 'listo' || invalidos.size || campoPrediccion.value === '') return;
       ctx = crearContexto(def, valores, objetivo, max);
       estado = 'corriendo'; acumulado = 0; bloquear(true); btnEjecutar.disabled = true; panelRes.className = 'resultado';
+      setEstadoVisual('corriendo');
+    });
+    if (btnPausar) btnPausar.addEventListener('click', () => {
+      if (estado === 'corriendo') { estado = 'pausado'; setEstadoVisual(estado); }
+      else if (estado === 'pausado') { estado = 'corriendo'; setEstadoVisual(estado); }
     });
     btnReiniciar.addEventListener('click', () => {
       estado = 'listo'; bloquear(false); panelRes.className = 'resultado'; panelRes.innerHTML = '';
       btnEjecutar.disabled = invalidos.size > 0;
       ctx = crearContexto(def, valores, objetivo, max);
+      setEstadoVisual(estado);
     });
     btnNuevoReto.addEventListener('click', () => {
       if (estado === 'corriendo') return;
@@ -159,7 +200,7 @@
       mostrarReto(); campoPrediccion.value = '';
       invalidos.add('prediccion'); errorPrediccion.hidden = true; campoPrediccion.classList.remove('invalido');
       estado = 'listo'; bloquear(false); panelRes.className = 'resultado'; panelRes.innerHTML = '';
-      btnEjecutar.disabled = true; ctx = crearContexto(def, valores, objetivo, max);
+      btnEjecutar.disabled = true; ctx = crearContexto(def, valores, objetivo, max); setEstadoVisual(estado);
     });
 
     app.ticker.add(() => {
@@ -169,10 +210,14 @@
         while (acumulado >= DT && n < 6 && !ctx.terminado) { paso(def, ctx); acumulado -= DT; n++; }
         if (ctx.terminado) terminar();
       }
+      const avance = ctx.terminado ? 100 : Math.min(100, ctx.t / (def.tMax * 1000) * 100);
+      if (barraProgreso) barraProgreso.style.width = `${avance}%`;
+      if (tiempoProgreso) tiempoProgreso.textContent = `${ctx.t.toFixed(2)} s`;
       g.clear();
       def.dibujar(g, ctx);
       telemetria();
     });
+    setEstadoVisual(estado);
   }
 
   root.MotorCore = { DT, MUNDO, registrar, practicas, crearContexto, paso, simularCompleto, iniciar, limitar, puntaje, precision };
