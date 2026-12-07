@@ -1,6 +1,9 @@
 $def with (content)
 $ rol = session.get('rol')
 $ aviso = flash()
+$ cuerpo = content.get('body_class', '')
+$ interno = cuerpo not in ('login-body', 'landing-body')
+$ ruta = ruta_actual()
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -8,13 +11,18 @@ $ aviso = flash()
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>$:content.get('titulo', 'Laboratorio Virtual de Física') · UTEC</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+$if interno:
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+$else:
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/css/style.css">
 $if rol == 'administrador':
   <link rel="stylesheet" href="/static/css/admin.css">
 $:content.get('extra_head', '')
+$if interno:
+  <link rel="stylesheet" href="/static/css/cuaderno.css">
 </head>
-<body class="$content.get('body_class', '')">
+<body class="$cuerpo$(' cq cq-rol-' + (rol or 'visitante') if interno else '')">
 $if content.get('body_class', '') == 'login-body':
   <header class="navbar login-navbar">
     <div class="login-navbar-inner">
@@ -47,47 +55,52 @@ $elif content.get('body_class', '') == 'landing-body':
     </div>
   </header>
 $else:
-  <header class="navbar">
-    <div class="navbar-in">
-      <a class="marca" href="/"><span class="marca-logo">UTEC</span><span class="marca-txt">Laboratorio Virtual de Física</span></a>
-      <input type="checkbox" id="menu-toggle" class="menu-toggle" aria-label="Abrir menú">
-      <label for="menu-toggle" class="menu-btn" aria-hidden="true"><span></span><span></span><span></span></label>
-      <nav class="menu">
-        $if rol:
-          <a href="/dashboard">Inicio</a>
-          $if rol == 'administrador':
-            <a href="/usuarios">Usuarios</a>
-            <a href="/alumnos/insertar">Registrar alumno</a>
-            <a href="/docentes/insertar">Registrar docente</a>
-            <a href="/practicas">Prácticas</a>
-            <a href="/grupos">Grupos</a>
-          $elif rol == 'docente':
-            <a href="/grupos">Mis grupos</a>
-            <a href="/asignaciones">Asignaciones</a>
-            <a href="/practicas">Prácticas</a>
-          $else:
-            <a href="/grupos">Mis grupos</a>
-            <a href="/asignaciones">Practicar</a>
-            <a href="/historial">Mi historial</a>
-          <form method="post" action="/cerrar_sesion" class="form-salir">
-            $:campo_csrf()
-            <button type="submit" class="btn btn-claro btn-sm">Cerrar sesión</button>
-          </form>
-        $else:
-          <a href="/login" class="btn btn-verde btn-sm">Iniciar sesión</a>
+  $if rol == 'administrador':
+    $ enlaces = [('/dashboard', 'Inicio'), ('/usuarios', 'Usuarios'), ('/alumnos/insertar', 'Registrar alumno'), ('/docentes/insertar', 'Registrar docente'), ('/practicas', 'Prácticas'), ('/grupos', 'Grupos')]
+    $ marca, regla, rol_txt = 'Laboratorio Virtual de Física', 'Centro de control · Lab Física // UTEC Tulancingo', 'Administración'
+  $elif rol == 'docente':
+    $ enlaces = [('/dashboard', 'Inicio'), ('/grupos', 'Mis grupos'), ('/asignaciones', 'Asignaciones'), ('/practicas', 'Prácticas')]
+    $ marca, regla, rol_txt = 'Portal Docente · Lab Física', 'Portal docente · Lab Física // UTEC Tulancingo', 'Docente'
+  $elif rol:
+    $ enlaces = [('/dashboard', 'Inicio'), ('/grupos', 'Mis grupos'), ('/asignaciones', 'Practicar'), ('/historial', 'Mi historial')]
+    $ marca, regla, rol_txt = 'Laboratorio Virtual de Física', 'Bitácora digital estudiantil // UTEC Tulancingo', 'Alumno'
+  $else:
+    $ enlaces = []
+    $ marca, regla, rol_txt = 'Laboratorio Virtual de Física', 'Laboratorio virtual de física // UTEC Tulancingo', ''
+  <header class="cq-nav">
+    <div class="cq-nav-in">
+      <a class="cq-brand" href="$('/dashboard' if rol else '/')"><span class="cq-brand-mark">UTEC</span><b>$marca</b></a>
+      <input type="checkbox" id="cq-burger" class="cq-burger" aria-label="Abrir menú">
+      <label for="cq-burger" class="cq-burger-btn" aria-hidden="true"><span></span><span></span><span></span></label>
+      <nav class="cq-menu" aria-label="Navegación principal">
+        $for href, texto in enlaces:
+          $ activo = ruta == href or (href != '/dashboard' and ruta.startswith(href + '/'))
+          <a href="$href" class="$('is-active' if activo else '')" $:('aria-current="page"' if activo else '')>$texto</a>
       </nav>
+      <div class="cq-user">
+        $if rol:
+          <span class="cq-user-chip"><span><small>$rol_txt</small><b>$session.get('nombre', '')</b></span><span class="cq-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.4-3.8 3-6 7-6s6.6 2.2 7 6"></path></svg></span></span>
+          <form method="post" action="/cerrar_sesion" class="cq-salir">$:campo_csrf()<button type="submit">Salir</button></form>
+        $else:
+          <a href="/login" class="cq-btn cq-btn-green cq-btn-sm">Iniciar sesión</a>
+      </div>
     </div>
   </header>
+  <div class="cq-ruler"><span>$regla</span><span>Laboratorio virtual · g = 9.81 m/s²</span></div>
 <main class="contenedor $content.get('main_class', '')">
   $if aviso:
     <div class="aviso aviso-$aviso['tipo']" role="status">$aviso['texto']</div>
   $:content
 </main>
-$if content.get('body_class', '') == 'login-body':
+$if cuerpo == 'login-body':
   <footer class="login-footer"><div><span>UTEC TULANCINGO</span><span>División de Ingenierías · Cuaderno de Prácticas Digitales</span></div><div><span>LABORATORIO VIRTUAL</span><span>g = 9.81 m/s²</span></div></footer>
-$else:
+$elif cuerpo == 'landing-body':
   <footer class="footer">Universidad Tecnológica de Tulancingo · Ingeniería de Software · Laboratorio Virtual de Física</footer>
+$else:
+  <footer class="cq-footer"><div class="cq-footer-in"><span><b>UTEC Tulancingo</b>División de Ingenierías · Cuaderno de Prácticas Digitales</span><span>Laboratorio Virtual de Física</span></div></footer>
 $if rol == 'administrador':
   <script src="/static/js/admin.js" defer></script>
+$if interno:
+  <script src="/static/js/cuaderno.js" defer></script>
 </body>
 </html>

@@ -1,24 +1,62 @@
 $def with (u, filas)
 $var titulo: Mi historial
-<h1>Mi historial</h1>
+$ hechas = [f for f in filas if f['completada']]
+$ total_xp = sum(f['mejor_xp'] or 0 for f in filas)
+<header class="cq-sheet" style="margin-top:10px">
+  <span class="cq-tape cq-tape-l" aria-hidden="true"></span>
+  <div class="cq-pagehead" style="margin:0">
+    <div>
+      <span class="cq-kicker">Expedientes de laboratorio · $u['nombre']</span>
+      <h1>Mi historial de prácticas</h1>
+      <p>Consulta tus prácticas completadas y pendientes con el mejor puntaje de cada una.</p>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <div class="cq-metric"><span class="cq-label">XP total</span><strong>$total_xp</strong></div>
+      <div class="cq-metric"><span class="cq-label">Completadas</span><strong>$len(hechas)<small> / $len(filas)</small></strong></div>
+    </div>
+  </div>
+</header>
+
 $if filas:
-  <div class="tabla-scroll"><table>
-    <thead><tr><th>Grupo</th><th>Práctica</th><th>Estado</th><th>Mejor XP</th><th>Fecha límite</th></tr></thead>
-    <tbody>
-    $for f in filas:
-      <tr><td>$f['grupos']['nombre']</td><td>$f['practicas']['nombre']</td>
-      <td>
-      $if estado_asignacion(f) == 'Activa':
-        <span class="chip chip-ok">Activa</span>
-      $elif estado_asignacion(f) == 'Cerrada':
-        <span class="chip">Cerrada</span>
-      $else:
-        <span class="chip">Pendiente</span>
+  <div class="cq-section-title">
+    <div class="cq-tabs" data-filtros="#expedientes" role="group" aria-label="Filtrar expedientes">
+      <button type="button" data-filtro="todos" class="is-active" aria-pressed="true">Todas ($len(filas))</button>
+      <button type="button" data-filtro="completada" aria-pressed="false">Completadas ($len(hechas))</button>
+      <button type="button" data-filtro="pendiente" aria-pressed="false">Sin intentos ($(len(filas) - len(hechas)))</button>
+    </div>
+    <span class="cq-kicker">Ordenado por fecha límite</span>
+  </div>
+  <section id="expedientes" class="cq-stack">
+  $for f in filas:
+    $ est = estado_asignacion(f)
+    $ hf = firmar('asignacion', f['id_asignacion'])
+    $ mx = f['practicas']['puntuacion_maxima'] or 1
+    <article class="cq-sheet cq-record" data-estado="$('completada' if f['completada'] else 'pendiente')">
+      <div>
+        <span class="cq-code">EXP-$('%02d' % loop.index)</span> <span class="cq-kicker" style="display:inline">$f['grupos']['nombre']</span>
+        <h3>$f['practicas']['nombre']</h3>
+      </div>
       $if f['completada']:
-        <small> · Completada</small>
-      </td>
-      <td>$(f['mejor_xp'] if f['mejor_xp'] is not None else '—')</td><td>$fecha_local(f['fecha_limite'])</td></tr>
-    </tbody>
-  </table></div>
+        <span class="cq-stamp cq-stamp-green cq-stamp-tilt">✓ Completada</span>
+      $elif est == 'Activa':
+        <span class="cq-stamp cq-stamp-tilt">● En curso</span>
+      $elif est == 'Cerrada':
+        <span class="cq-stamp cq-stamp-red cq-stamp-tilt">Cerrada sin entrega</span>
+      $else:
+        <span class="cq-stamp cq-stamp-tilt">🔒 Pendiente</span>
+      <div class="cq-record-grid">
+        <div><span class="cq-label">Mejor puntaje</span><b>$(f['mejor_xp'] if f['mejor_xp'] is not None else '—') / $f['practicas']['puntuacion_maxima'] XP</b></div>
+        <div><span class="cq-label">Rendimiento</span><b>$(int((f['mejor_xp'] or 0) * 100 / mx))%</b></div>
+        <div><span class="cq-label">Estado</span><b>$est</b></div>
+        <div><span class="cq-label">Fecha límite</span><b>$fecha_local(f['fecha_limite'])</b></div>
+      </div>
+      <div class="cq-record-actions">
+        $if est == 'Activa':
+          <a class="cq-btn cq-btn-green cq-btn-sm" href="/simulacion/$hf">$('Mejorar puntaje' if f['completada'] else 'Hacer práctica') →</a>
+        $if est != 'Pendiente':
+          <a class="cq-btn cq-btn-sm" href="/leaderboard/$hf">Ver ranking</a>
+      </div>
+    </article>
+  </section>
 $else:
-  <p class="vacio">Aún no tienes prácticas asignadas.</p>
+  <div class="cq-empty" style="margin-top:26px"><b>Aún no tienes prácticas asignadas</b>Únete a un grupo con el código de tu docente.<br><a class="cq-btn cq-btn-green" href="/grupos">Unirme a un grupo</a></div>

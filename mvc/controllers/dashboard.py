@@ -1,6 +1,7 @@
 import seguridad
 from mvc import contexto as ctx
-from mvc.models import model_asignaciones, model_grupos, model_practicas, model_usuarios
+from mvc.controllers._comun import resumir_grupos_docente
+from mvc.models import model_asignaciones, model_grupos, model_intentos, model_practicas, model_usuarios
 
 
 class Dashboard:
@@ -8,11 +9,15 @@ class Dashboard:
         u = seguridad.exigir(ctx.session)
         grupos, pendientes = [], 0
         administracion = None
+        detalle = []  # alumno: historial de prácticas; docente: asignaciones de sus grupos
         if u["rol"] == "docente":
             grupos = model_grupos.listar_docente(u["id_usuario"])
+            detalle = model_asignaciones.de_docente(u["id_usuario"])
+            resumir_grupos_docente(grupos, detalle)
         elif u["rol"] == "alumno":
             grupos = model_grupos.listar_alumno(u["id_usuario"])
-            pendientes = sum(1 for a in model_asignaciones.de_alumno(u["id_usuario"]) if a["activa"])
+            detalle = model_intentos.historial(u["id_usuario"])
+            pendientes = sum(1 for a in detalle if a["activa"])
         elif u["rol"] == "administrador":
             grupos = model_grupos.listar_todos()
             usuarios = model_usuarios.listar()
@@ -56,4 +61,4 @@ class Dashboard:
                  "porcentaje": round(cantidad * 100 / max_estado) if max_estado else 0}
                 for nombre, cantidad in estados.items()
             ]
-        return ctx.render.dashboard(u, grupos, pendientes, administracion)
+        return ctx.render.dashboard(u, grupos, pendientes, administracion, detalle)

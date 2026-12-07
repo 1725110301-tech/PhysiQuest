@@ -1,7 +1,9 @@
 $def with (titulo, texto)
 $var titulo: $titulo
-<section class="tarjeta centrado">
-  <h1>$titulo</h1>
-  <p>$texto</p>
-  <a class="btn btn-verde" href="/dashboard">Volver al inicio</a>
+<section class="cq-sheet cq-narrow" style="text-align:center">
+  <span class="cq-tape cq-tape-c" aria-hidden="true"></span>
+  <span class="cq-stamp">Aviso del laboratorio</span>
+  <h1 style="margin:14px 0 8px">$titulo</h1>
+  <p style="color:var(--cq-muted)">$texto</p>
+  <a class="cq-btn cq-btn-green" href="/dashboard" style="margin-top:8px">Volver al inicio</a>
 </section>
