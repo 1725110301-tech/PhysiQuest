@@ -51,7 +51,7 @@
     const valores = {};
     def.controles.forEach(c => { valores[c.id] = c.valor; });
 
-    const $ = id => el.querySelector('#' + id);
+    const $ = id => el.querySelector(id.startsWith('[') ? id : '#' + id);
     const cont = $('lienzo'), panelControles = $('controles'), panelTele = $('telemetria'),
           panelRes = $('resultado'), btnEjecutar = $('btn-ejecutar'), btnReiniciar = $('btn-reiniciar'),
           btnNuevoReto = $('btn-nuevo-reto'), btnPausar = $('btn-pausar'), btnEvidencia = $('btn-evidencia'),
