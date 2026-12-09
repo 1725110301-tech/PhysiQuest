@@ -217,3 +217,98 @@
 @media(prefers-reduced-motion:reduce){
   .lab-tool-btn,.lab-botones .btn,.control,.sim-progress-track i{transition:none}
 }
+
+/* Nueva composición: banco de pruebas, instrumentos y misión forman una sola consola. */
+.sim-page{position:relative;isolation:isolate;gap:20px}
+.sim-page:before{position:absolute;z-index:-1;inset:-24px -24px auto;height:420px;content:"";background:radial-gradient(ellipse at 12% 0%,rgba(33,112,168,.07),transparent 50%),radial-gradient(ellipse at 90% 0%,rgba(14,154,84,.06),transparent 35%);pointer-events:none}
+.sim-header{padding:clamp(24px,3.3vw,44px);border-radius:26px;background:radial-gradient(circle at 85% 20%,rgba(6,145,82,.12),transparent 22%),linear-gradient(125deg,#fff 0%,#f8fbfd 55%,#eef7f3 100%);box-shadow:0 18px 44px rgba(8,42,67,.09)}
+.sim-eyebrow{gap:10px;color:#536d80;font:700 .68rem 'JetBrains Mono',monospace;letter-spacing:.14em}
+.sim-eyebrow>span{color:#9eafbb}
+.sim-header h1{max-width:850px;margin:14px 0 12px;color:#092e4f;font-size:clamp(2.15rem,4.4vw,3.65rem);line-height:1.02}
+.sim-header p{color:#657b8d;font-size:clamp(.96rem,1.25vw,1.1rem)}
+.sim-header-facts span{padding:8px 12px;border-radius:10px;font-size:.7rem}
+.sim-xp-badge{min-width:154px;border-radius:22px;background:linear-gradient(145deg,#f2fff6,#dff7e9);box-shadow:0 15px 32px rgba(11,116,65,.14)}
+.lab{grid-template-columns:minmax(0,1.62fr) minmax(350px,.82fr);gap:18px;align-items:start}
+.lab-stage{display:grid;min-width:0;gap:14px}
+.lab-lienzo{border:1px solid #173e5c;border-radius:22px;background:#061a2d;box-shadow:0 20px 48px rgba(4,27,48,.2)}
+.lab-canvas-toolbar{min-height:60px;padding:12px 16px;background:linear-gradient(110deg,#08233c,#103d5e)}
+.lab-canvas-label{gap:10px;padding:8px 12px;border-color:rgba(181,219,241,.22);border-radius:10px;background:#061c30;font-size:.63rem}
+.lab-canvas-label i{width:9px;height:9px}
+.lab-engine-tag{font-size:.58rem;letter-spacing:.1em}
+.lab-tool-btn{padding:9px 13px;border:1px solid rgba(190,223,241,.32);border-radius:11px;background:rgba(255,255,255,.08);font-size:.75rem}
+#lienzo{aspect-ratio:5/3;min-height:260px;border-top:1px solid rgba(158,198,221,.1);background-color:#081f36;background-image:linear-gradient(rgba(115,160,190,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(115,160,190,.055) 1px,transparent 1px),radial-gradient(ellipse at 50% 100%,rgba(26,98,132,.22),transparent 64%);background-size:48px 48px,48px 48px,auto}
+#lienzo canvas{display:block;width:100%!important;height:100%!important}
+.lab-canvas-footer{min-height:46px;padding:0 16px;background:#092944}
+.lab-canvas-footer .lab-legend{gap:17px;font-size:.68rem}
+.lab-scale-note{font-size:.56rem;letter-spacing:.08em}
+.lab-instruments{position:relative;overflow:hidden;padding:17px 18px 18px;border:1px solid #d9e6ed;border-radius:19px;background:linear-gradient(145deg,#fff,#f7fafb);box-shadow:0 10px 28px rgba(15,48,72,.065)}
+.lab-instruments:after{position:absolute;top:-62px;right:-30px;width:170px;height:170px;border:1px solid rgba(13,85,125,.08);border-radius:50%;box-shadow:0 0 0 17px rgba(13,85,125,.025),0 0 0 35px rgba(13,85,125,.02);content:"";pointer-events:none}
+.instrument-heading{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.instrument-kicker{color:#788d9c;font:700 .59rem 'JetBrains Mono',monospace;letter-spacing:.13em}
+.instrument-heading h2{margin:4px 0 0;color:#113d5b;font:700 1.18rem 'Montserrat',sans-serif;letter-spacing:-.03em}
+.instrument-live{display:inline-flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #cde9d7;border-radius:999px;background:#f0fbf3;color:#13814a;font:700 .59rem 'JetBrains Mono',monospace;letter-spacing:.08em}
+.instrument-live i{width:8px;height:8px;border-radius:50%;background:#19aa61;box-shadow:0 0 0 4px rgba(25,170,97,.12);animation:lab-pulse 1.8s ease-in-out infinite}
+@keyframes lab-pulse{50%{box-shadow:0 0 0 7px rgba(25,170,97,.04)}}
+.lab-instruments .sim-progress{margin:0 0 14px;padding:11px 12px;border-radius:12px;background:#f0f5f7}
+.lab-instruments .sim-live-label{margin:0 0 10px}
+.lab-instruments .telemetria{position:relative;z-index:1;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0}
+.lab-instruments .telemetria div{min-height:76px;padding:11px;border-radius:13px;background:#fff;text-align:left}
+.lab-instruments .telemetria strong{font-size:1.05rem}
+.lab-panel{position:sticky;top:18px;display:block!important;height:auto;padding:21px;border-color:#d7e4ec;border-radius:22px;background:#fff;box-shadow:0 18px 42px rgba(11,44,69,.1)}
+.sim-panel-heading{padding-bottom:16px}
+.sim-panel-heading h2{font-size:1.45rem}
+.sim-panel-heading>p{font-size:.84rem}
+.sim-step{padding:7px 9px;border:1px solid #d8eee1;border-radius:999px;background:#f2fbf5;font-size:.59rem}
+.reto{position:relative;margin:16px 0;padding:15px 16px 15px 46px;border:1px solid #d8e9ed;border-left:0;border-radius:14px;background:linear-gradient(115deg,#f0faf5,#f0f7fb);font-size:.85rem;line-height:1.62}
+.reto:before{position:absolute;top:15px;left:15px;display:grid;width:21px;height:21px;place-items:center;border-radius:7px;background:#d8f2e2;color:#078548;content:"!";font:800 .78rem 'Montserrat',sans-serif}
+.controles{gap:7px}
+.control{margin:0 0 5px;padding:13px;border-color:#e1eaef;border-radius:14px;background:#fff}
+.control label{font-size:.78rem}
+.control-campos input[type=range]{accent-color:#0a9a55}
+.lab-botones{gap:8px;margin:14px 0 4px}
+.lab-botones .btn{min-height:43px;padding:10px 11px;border-radius:12px;font-size:.76rem}
+.lab-botones #btn-ejecutar{min-height:49px}
+.lab-panel .resultado{margin-top:15px}
+.sim-guide{margin-top:15px}
+@media(max-width:1120px){
+  .lab{grid-template-columns:minmax(0,1fr)}
+  .lab-panel{position:static;top:auto}
+  .lab-instruments .telemetria div{min-height:68px}
+}
+@media(max-width:700px){
+  .sim-page{gap:14px}
+  .sim-header{padding:22px;border-radius:21px}
+  .sim-header h1{font-size:clamp(2rem,8vw,2.8rem)}
+  .sim-xp-badge{grid-template-columns:auto 1fr auto;min-width:0;padding:10px 13px;border-radius:14px}
+  .sim-xp-badge strong{font-size:1.4rem}
+  .lab{gap:13px}
+  .lab-stage{gap:11px}
+  .lab-lienzo{border-radius:17px}
+  .lab-canvas-toolbar{min-height:48px;padding:9px 10px}
+  .lab-canvas-label{padding:7px 9px;font-size:.54rem}
+  .lab-engine-tag{display:none}
+  .lab-tool-btn{padding:7px 9px;font-size:.67rem}
+  #lienzo{min-height:0;aspect-ratio:1.25}
+  .lab-canvas-footer{min-height:40px;padding:0 10px}
+  .lab-canvas-footer .lab-legend{gap:10px;font-size:.58rem}
+  .lab-canvas-footer .lab-legend span{gap:5px}
+  .lab-scale-note{font-size:.48rem}
+  .lab-instruments{padding:14px;border-radius:16px}
+  .instrument-heading h2{font-size:1.05rem}
+  .instrument-live{font-size:.52rem}
+  .lab-instruments .telemetria{gap:6px}
+  .lab-instruments .telemetria div{min-height:66px;padding:9px 7px;font-size:.58rem}
+  .lab-instruments .telemetria strong{font-size:.87rem}
+  .lab-panel{padding:17px;border-radius:17px}
+  .sim-panel-heading h2{font-size:1.3rem}
+}
+@media(max-width:420px){
+  .sim-header{padding:18px}
+  .sim-header-facts{display:grid;grid-template-columns:1fr}
+  .lab-canvas-toolbar{gap:6px}
+  .lab-canvas-footer{align-items:flex-start;flex-direction:column;padding-top:4px}
+  .lab-scale-note{padding:0 0 8px}
+  .lab-instruments .telemetria{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lab-panel{padding:14px}
+  .lab-botones .btn{font-size:.68rem}
+}

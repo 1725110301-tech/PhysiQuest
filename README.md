@@ -1,6 +1,6 @@
 # Laboratorio Virtual de Física · UTEC
 
-Aplicación educativa para practicar caída libre, tiro parabólico y plano inclinado. Usa Python 3.12, web.py, Templetor, Supabase Auth/PostgreSQL, Matter.js y PixiJS. La interfaz es HTML, CSS y JavaScript vanilla.
+Aplicación educativa para practicar caída libre, tiro parabólico, plano inclinado y cuatro simuladores adicionales de mecánica. Usa Python 3.12, web.py, Templetor, Supabase Auth/PostgreSQL, Matter.js y PixiJS. La interfaz es HTML, CSS y JavaScript vanilla.
 
 ## Preparación local
 
@@ -10,6 +10,8 @@ Aplicación educativa para practicar caída libre, tiro parabólico y plano incl
 4. En el editor SQL de Supabase ejecuta `sql/laboratorio_fisica.sql` y después `sql/seed_datos.sql`.
 5. Crea el administrador con `python scripts/crear_admin.py`.
 6. Inicia la aplicación con `python app.py 8080` y abre `http://localhost:8080`.
+
+Si la base de datos ya existe, ejecuta `sql/agregar_practicas_interactivas.sql` en Supabase > SQL Editor. Esto agrega MRU, resortes, péndulo simple y energía mecánica al catálogo sin modificar tablas ni borrar datos. Después, un administrador o docente podrá probarlas desde el catálogo y el docente asignarlas a sus grupos.
 
 La llave service_role solo se usa en el servidor. No la pongas en el navegador ni la publiques. RLS queda activo sin políticas públicas; la aplicación accede con la llave de servidor.
 
@@ -56,8 +58,8 @@ Los cambios de datos usan POST y un token CSRF de doble envío firmado con HMAC,
 - `mvc/models/`: acceso a Supabase y reglas de datos.
 - `mvc/controllers/`: acciones de cada ruta.
 - `mvc/views/`: plantillas Templetor con menú por rol.
-- `static/js/practicas/`: prácticas Matter.js; `motor_core.js` dibuja con PixiJS.
-- `sql/`: esquema, vista de clasificación y catálogo inicial.
+- `static/js/practicas/`: siete modelos interactivos dibujados con PixiJS y coordinados por `motor_core.js`.
+- `sql/`: esquema, vista de clasificación, catálogo inicial y alta incremental de las cuatro prácticas nuevas.
 - `scripts/crear_admin.py`: alta inicial de administración.
 
 Matter.js 0.19.0 y PixiJS 7.4.2 están en `static/vendor/` para cargar las simulaciones sin CDN. El texto UTEC de la cabecera es un marcador de posición; reemplázalo por el logotipo autorizado en `static/img/`.
