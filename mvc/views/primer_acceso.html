@@ -1,0 +1,20 @@
+$def with (u, error)
+$var titulo: Configura tu contraseña
+$var extra_head: <link rel="stylesheet" href="/static/css/perfil.css">
+<section class="perfil-page primer-acceso-page">
+  <header class="perfil-heading"><span class="perfil-eyebrow">PRIMER ACCESO · PASO 1 DE 1</span><h1>Protege tu cuenta</h1><p>La contraseña temporal ya cumplió su función. Crea una contraseña personal para entrar al laboratorio.</p></header>
+  <section class="perfil-card primer-acceso-card">
+    $if error:
+      <div class="aviso aviso-error" role="alert">$error</div>
+    <div class="primer-lock" aria-hidden="true">✳</div>
+    <h2>Elige tu nueva contraseña</h2>
+    <p>Este paso se solicita una sola vez. Usa al menos 10 caracteres y guárdala en un lugar seguro.</p>
+    <form method="post" action="/perfil/primer-acceso" class="perfil-form">
+      $:campo_csrf()
+      <label for="password">Nueva contraseña</label><input id="password" name="password" type="password" minlength="10" maxlength="72" autocomplete="new-password" required>
+      <label for="confirmar">Confirma la contraseña</label><input id="confirmar" name="confirmar" type="password" minlength="10" maxlength="72" autocomplete="new-password" required>
+      <button class="cq-btn cq-btn-green" type="submit">Guardar y continuar</button>
+    </form>
+    <form method="post" action="/cerrar_sesion" class="primer-logout">$:campo_csrf()<button type="submit">Salir de esta cuenta</button></form>
+  </section>
+</section>

@@ -1,0 +1,21 @@
+$def with (u, grupo, token, mensaje)
+$var titulo: Invitación a $grupo['nombre']
+$var extra_head: <link rel="stylesheet" href="/static/css/perfil.css">
+<section class="perfil-page invitacion-page">
+  <header class="perfil-heading"><span class="perfil-eyebrow">INVITACIÓN DE CLASE · UTEC</span><h1>Te invitaron a un grupo</h1><p>Revisa la información y acepta la invitación desde tu cuenta de alumno.</p></header>
+  <section class="perfil-card invitacion-card">
+    <span class="perfil-role">AULA VIRTUAL</span>
+    <h2>$grupo['nombre']</h2>
+    <div class="invitacion-info"><span>Docente</span><b>$((grupo.get('usuarios') or {}).get('nombre', 'UTEC'))</b></div>
+    $if mensaje:
+      <div class="aviso aviso-info" role="status">$mensaje</div>
+    $if not u:
+      <a class="cq-btn cq-btn-green" href="/login?invitacion=$token">Inicia sesión para aceptar →</a>
+    $elif u['rol'] == 'alumno' and 'otro grupo' not in mensaje.lower() and 'ya perteneces' not in mensaje.lower():
+      <form method="post" action="/invitacion/$token">$:campo_csrf()<button class="cq-btn cq-btn-green" type="submit">Aceptar invitación</button></form>
+    $elif u['rol'] != 'alumno':
+      <a class="cq-btn" href="/dashboard">Ir a mi panel</a>
+    $else:
+      <a class="cq-btn" href="/grupos">Ver mis grupos</a>
+  </section>
+</section>

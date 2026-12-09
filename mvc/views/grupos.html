@@ -20,7 +20,7 @@ $elif u['rol'] == 'docente':
       <span class="cq-stamp cq-stamp-green">UTEC · Lab física</span>
       <h1>Mis grupos</h1>
       <svg class="cq-underline" viewBox="0 0 260 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 7 C 60 2, 120 9, 180 4 S 240 6, 258 3"/></svg>
-      <p>Comparte el PIN de cada grupo con tus alumnos, asigna prácticas y revisa su avance.</p>
+      <p>Invita alumnos con un enlace, asigna prácticas y revisa su avance.</p>
     </div>
     <a class="cq-btn cq-btn-green" href="/grupos/insertar">＋ Crear nuevo grupo</a>
   </header>
@@ -63,13 +63,16 @@ $else:
       <p>Los grupos a los que perteneces y el docente responsable de cada uno.</p>
     </div>
   </header>
-  <section class="cq-sheet" style="margin-bottom:30px;transform:rotate(-.3deg)">
-    <span class="cq-tape cq-tape-c" aria-hidden="true"></span>
-    <div class="cq-pagehead" style="margin:0;align-items:center">
-      <div><span class="cq-label">Registro rápido</span><h3 style="margin:4px 0 0">Únete a un grupo con el código de tu docente</h3></div>
-      <form method="post" action="/grupos/unirse" class="cq-inline" style="flex:1;max-width:480px">$:campo_csrf()<input class="cq-input" name="codigo" required minlength="10" maxlength="10" placeholder="EJ: FIS3A7K2QX" aria-label="Código del grupo"><button class="cq-btn cq-btn-green" type="submit">Unirme</button></form>
-    </div>
-  </section>
+  $if not grupos:
+    <section class="cq-sheet student-join-sheet" style="margin-bottom:30px">
+      <span class="cq-tape cq-tape-c" aria-hidden="true"></span>
+      <div class="cq-pagehead" style="margin:0;align-items:center">
+        <div><span class="cq-label">Invitación de clase</span><h3 style="margin:4px 0 0">Únete al grupo de tu docente</h3><p>Usa el enlace de invitación o el código que te compartió.</p></div>
+        <form method="post" action="/grupos/unirse" class="cq-inline" style="flex:1;max-width:480px">$:campo_csrf()<input class="cq-input" name="codigo" required minlength="10" maxlength="10" placeholder="CÓDIGO DE 10 CARACTERES" aria-label="Código del grupo"><button class="cq-btn cq-btn-green" type="submit">Unirme</button></form>
+      </div>
+    </section>
+  $else:
+    <div class="aviso aviso-info single-group-note">Tu cuenta de alumno puede pertenecer a un solo grupo. Para cambiar de clase, pide a un docente que te retire del grupo actual.</div>
   $if grupos:
     <section class="cq-cards cq-cards-3">
       $for g in grupos:

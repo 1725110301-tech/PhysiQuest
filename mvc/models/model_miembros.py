@@ -13,13 +13,21 @@ def unirse(id_alumno: int, codigo: str) -> tuple[str, dict | None]:
         return "invalido", None
     db = get_db()
     try:
-        ya = (db.table("grupo_alumno").select("id_grupo")
-              .eq("id_grupo", grupo["id_grupo"]).eq("id_alumno", id_alumno).execute().data)
-        if ya:
-            return "ya", grupo
+        membresias = (db.table("grupo_alumno").select("id_grupo")
+                      .eq("id_alumno", id_alumno).execute().data)
+        if membresias:
+            return ("ya", grupo) if int(membresias[0]["id_grupo"]) == int(grupo["id_grupo"]) else ("otro_grupo", grupo)
         db.table("grupo_alumno").insert({"id_grupo": grupo["id_grupo"], "id_alumno": id_alumno}).execute()
         return "ok", grupo
     except Exception:
+        # El índice único de la BD resuelve carreras entre dos invitaciones aceptadas a la vez.
+        try:
+            membresias = (db.table("grupo_alumno").select("id_grupo")
+                          .eq("id_alumno", id_alumno).execute().data)
+            if membresias:
+                return ("ya", grupo) if int(membresias[0]["id_grupo"]) == int(grupo["id_grupo"]) else ("otro_grupo", grupo)
+        except Exception:
+            logger.exception("No se pudo comprobar la membresía de %s después del error", id_alumno)
         logger.exception("Error inscribiendo alumno")
         return "error", None
 

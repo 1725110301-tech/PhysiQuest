@@ -14,4 +14,6 @@ class Grupos:
                                             model_asignaciones.de_docente(u["id_usuario"]))
         else:
             grupos = model_grupos.listar_alumno(u["id_usuario"])
+            if len(grupos) > 1:
+                grupos = grupos[:1]
         return ctx.render.grupos(u, grupos)

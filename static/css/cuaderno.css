@@ -30,6 +30,8 @@ body.cq .nota{color:var(--cq-muted)}
 .cq-menu a.is-active{background:#fff;color:var(--cq-navy)!important;font-weight:700;border-color:#fff}
 .cq-rol-docente .cq-menu a.is-active,.cq-rol-administrador .cq-menu a.is-active{background:var(--cq-green);border-color:var(--cq-green);color:#fff!important}
 .cq-user{margin-left:auto;display:flex;align-items:center;gap:10px}
+.cq-user-profile{display:block;color:inherit;text-decoration:none;border-radius:8px}
+.cq-user-profile:focus-visible{outline:3px solid #8dd7a8;outline-offset:3px}
 .cq-user-chip{display:flex;align-items:center;gap:10px;border:2px solid #24527f;background:#051f3c;padding:5px 6px 5px 12px;font-family:var(--cq-mono);line-height:1.2}
 .cq-user-chip small{display:block;color:var(--cq-lime);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase}
 .cq-user-chip b{display:block;color:#fff;font-size:.78rem;font-weight:600;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

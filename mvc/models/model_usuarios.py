@@ -27,8 +27,20 @@ def por_correo(correo: str) -> dict | None:
 
 def por_id(id_usuario: int) -> dict | None:
     """Busca los datos de una cuenta por su id interno."""
-    r = (get_db().table("usuarios").select("id_usuario,nombre,correo,rol,activo")
-         .eq("id_usuario", id_usuario).limit(1).execute())
+    tabla = get_db().table("usuarios")
+    try:
+        r = (tabla.select(
+            "id_usuario,auth_id,nombre,correo,rol,activo,foto_path,cambio_password_pendiente")
+             .eq("id_usuario", id_usuario).limit(1).execute())
+    except Exception as error:
+        detalle = str(error).lower()
+        if "foto_path" not in detalle and "cambio_password_pendiente" not in detalle:
+            raise
+        # Permite que el resto de la aplicación siga disponible mientras se aplica la migración.
+        r = (get_db().table("usuarios").select("id_usuario,auth_id,nombre,correo,rol,activo")
+             .eq("id_usuario", id_usuario).limit(1).execute())
+        if r.data:
+            r.data[0].update({"foto_path": None, "cambio_password_pendiente": False})
     return r.data[0] if r.data else None
 
 
@@ -62,9 +74,17 @@ def registrar(nombre: str, correo: str, rol: str, password_inicial: str | None =
             return "invalido", None
         creado = db.auth.admin.create_user({"email": correo, "password": password, "email_confirm": True})
         auth_id = str(creado.user.id)
-        db.table("usuarios").insert(
-            {"auth_id": auth_id, "nombre": nombre, "correo": correo, "rol": rol, "activo": True}
-        ).execute()
+        datos_usuario = {"auth_id": auth_id, "nombre": nombre, "correo": correo, "rol": rol, "activo": True,
+                         "cambio_password_pendiente": rol in ("alumno", "docente")}
+        try:
+            db.table("usuarios").insert(datos_usuario).execute()
+        except Exception as error:
+            detalle = str(error).lower()
+            if "cambio_password_pendiente" not in detalle:
+                raise
+            # La cuenta puede crearse mientras el despliegue y la migración se ponen al día.
+            datos_usuario.pop("cambio_password_pendiente")
+            db.table("usuarios").insert(datos_usuario).execute()
         logger.info("Usuario registrado: %s (%s)", correo, rol)
         return "ok", password
     except Exception as e:
@@ -92,6 +112,70 @@ def cambiar_estado(id_usuario: int, activo: bool) -> bool:
         return True
     except Exception:
         logger.exception("E-USUARIO-02 No se pudo cambiar el estado")
+        return False
+
+
+def actualizar_perfil(id_usuario: int, nombre: str) -> bool:
+    nombre = (nombre or "").strip()
+    if not nombre or len(nombre) > 100:
+        return False
+    try:
+        get_db().table("usuarios").update({"nombre": nombre}).eq("id_usuario", id_usuario).execute()
+        return True
+    except Exception:
+        logger.exception("No se pudo actualizar el perfil de %s", id_usuario)
+        return False
+
+
+def subir_foto_perfil(id_usuario: int, contenido: bytes, extension: str, mime: str) -> bool:
+    """Guarda una foto validada en el bucket privado y solo persiste su ruta."""
+    db = get_db()
+    actual = por_id(id_usuario)
+    if not actual:
+        return False
+    path = f"usuarios/{id_usuario}/{secrets.token_hex(16)}.{extension}"
+    try:
+        db.storage.from_("profile-photos").upload(
+            path, contenido,
+            {"content-type": mime, "cache-control": "3600", "upsert": "false"})
+        db.table("usuarios").update({"foto_path": path}).eq("id_usuario", id_usuario).execute()
+        if actual.get("foto_path"):
+            try:
+                db.storage.from_("profile-photos").remove([actual["foto_path"]])
+            except Exception:
+                logger.warning("No se pudo retirar la foto anterior del usuario %s", id_usuario)
+        return True
+    except Exception:
+        logger.exception("No se pudo guardar la foto del usuario %s", id_usuario)
+        try:
+            db.storage.from_("profile-photos").remove([path])
+        except Exception:
+            logger.warning("No se pudo limpiar la carga incompleta del usuario %s", id_usuario)
+        return False
+
+
+def url_foto_perfil(path: str | None) -> str | None:
+    if not path:
+        return None
+    try:
+        respuesta = get_db().storage.from_("profile-photos").create_signed_url(path, 3600)
+        datos = respuesta.get("data", respuesta) if isinstance(respuesta, dict) else respuesta.data
+        return datos.get("signedURL") or datos.get("signedUrl")
+    except Exception:
+        logger.exception("No se pudo generar la URL privada de la foto de perfil")
+        return None
+
+
+def completar_cambio_inicial(id_usuario: int, auth_id: str, nueva: str) -> bool:
+    """Cambia la clave en Auth y levanta el bloqueo de primer acceso."""
+    if not cambiar_password(auth_id, nueva):
+        return False
+    try:
+        get_db().table("usuarios").update({"cambio_password_pendiente": False}).eq(
+            "id_usuario", id_usuario).execute()
+        return True
+    except Exception:
+        logger.exception("No se pudo confirmar el cambio inicial de contraseña de %s", id_usuario)
         return False
 
 

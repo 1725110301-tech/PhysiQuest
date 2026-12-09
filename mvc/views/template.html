@@ -59,10 +59,10 @@ $else:
     $ enlaces = [('/dashboard', 'Inicio'), ('/usuarios', 'Usuarios'), ('/alumnos/insertar', 'Registrar alumno'), ('/docentes/insertar', 'Registrar docente'), ('/practicas', 'Prácticas'), ('/grupos', 'Grupos')]
     $ marca, regla, rol_txt = 'Laboratorio Virtual de Física', 'Centro de control · Lab Física // UTEC Tulancingo', 'Administración'
   $elif rol == 'docente':
-    $ enlaces = [('/dashboard', 'Inicio'), ('/grupos', 'Mis grupos'), ('/asignaciones', 'Asignaciones'), ('/practicas', 'Prácticas')]
+    $ enlaces = [('/dashboard', 'Inicio'), ('/grupos', 'Mis grupos'), ('/asignaciones', 'Asignaciones'), ('/practicas', 'Prácticas'), ('/perfil', 'Mi perfil')]
     $ marca, regla, rol_txt = 'Portal Docente · Lab Física', 'Portal docente · Lab Física // UTEC Tulancingo', 'Docente'
   $elif rol:
-    $ enlaces = [('/dashboard', 'Inicio'), ('/grupos', 'Mis grupos'), ('/asignaciones', 'Practicar'), ('/historial', 'Mi historial')]
+    $ enlaces = [('/dashboard', 'Inicio'), ('/grupos', 'Mis grupos'), ('/asignaciones', 'Practicar'), ('/historial', 'Mi historial'), ('/perfil', 'Mi perfil')]
     $ marca, regla, rol_txt = 'Laboratorio Virtual de Física', 'Bitácora digital estudiantil // UTEC Tulancingo', 'Alumno'
   $else:
     $ enlaces = []
@@ -79,7 +79,10 @@ $else:
       </nav>
       <div class="cq-user">
         $if rol:
-          <span class="cq-user-chip"><span><small>$rol_txt</small><b>$session.get('nombre', '')</b></span><span class="cq-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.4-3.8 3-6 7-6s6.6 2.2 7 6"></path></svg></span></span>
+          $if rol in ('docente', 'alumno'):
+            <a class="cq-user-profile" href="/perfil" title="Abrir mi perfil"><span class="cq-user-chip"><span><small>$rol_txt</small><b>$session.get('nombre', '')</b></span><span class="cq-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.4-3.8 3-6 7-6s6.6 2.2 7 6"></path></svg></span></span></a>
+          $else:
+            <span class="cq-user-chip"><span><small>$rol_txt</small><b>$session.get('nombre', '')</b></span><span class="cq-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.4-3.8 3-6 7-6s6.6 2.2 7 6"></path></svg></span></span>
           <form method="post" action="/cerrar_sesion" class="cq-salir">$:campo_csrf()<button type="submit">Salir</button></form>
         $else:
           <a href="/login" class="cq-btn cq-btn-green cq-btn-sm">Iniciar sesión</a>

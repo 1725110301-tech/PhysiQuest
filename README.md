@@ -11,6 +11,10 @@ Aplicación educativa para practicar caída libre, tiro parabólico, plano incli
 5. Crea el administrador con `python scripts/crear_admin.py`.
 6. Inicia la aplicación con `python app.py 8080` y abre `http://localhost:8080`.
 
+Si ya tienes una base en uso, revisa si hay alumnos repetidos en más de un grupo y ejecuta una sola vez `sql/perfil_invitaciones_y_grupos.sql` antes de desplegar. La migración agrega los campos del perfil y primer acceso, crea el bucket privado de fotos y aplica la regla de un grupo por alumno. Las cuentas existentes de alumno/docente deberán cambiar su contraseña una vez.
+
+Los docentes copian el enlace desde el detalle de cada grupo. El alumno lo abre, inicia sesión, cambia la clave temporal en su primer acceso y confirma la invitación. También puede unirse con el código mientras todavía no pertenezca a un grupo.
+
 Si la base de datos ya existe, ejecuta `sql/agregar_practicas_interactivas.sql` en Supabase > SQL Editor. Esto agrega MRU, resortes, péndulo simple y energía mecánica al catálogo sin modificar tablas ni borrar datos. Después, un administrador o docente podrá probarlas desde el catálogo y el docente asignarlas a sus grupos.
 
 La llave service_role solo se usa en el servidor. No la pongas en el navegador ni la publiques. RLS queda activo sin políticas públicas; la aplicación accede con la llave de servidor.

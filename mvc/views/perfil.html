@@ -1,0 +1,50 @@
+$def with (u, perfil, grupos, foto_url, error)
+$var titulo: Mi perfil
+$var extra_head: <link rel="stylesheet" href="/static/css/perfil.css">
+<section class="perfil-page">
+  <header class="perfil-heading"><span class="perfil-eyebrow">CUENTA PERSONAL · UTEC</span><h1>Mi perfil</h1><p>Administra tu nombre y foto. Tu correo y grupo aparecen aquí para mantener tus datos académicos al día.</p></header>
+  $if error:
+    <div class="aviso aviso-error" role="alert">$error</div>
+  <div class="perfil-grid">
+    <section class="perfil-card perfil-identity">
+      <div class="perfil-avatar">
+        $if foto_url:
+          <img src="$foto_url" alt="Foto de perfil de $perfil['nombre']">
+        $else:
+          <span aria-hidden="true">$perfil['nombre'][:1].upper()</span>
+      </div>
+      <span class="perfil-role">$perfil['rol'].upper()</span>
+      <h2>$perfil['nombre']</h2>
+      <p>$perfil['correo']</p>
+      <form method="post" action="/perfil/foto" enctype="multipart/form-data" class="perfil-upload">
+        $:campo_csrf()
+        <label for="foto">Foto de perfil <small>JPG, PNG o WebP · máximo 3 MB</small></label>
+        <input id="foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp" required>
+        <button class="cq-btn cq-btn-green" type="submit">Guardar foto</button>
+      </form>
+    </section>
+    <section class="perfil-card">
+      <span class="perfil-eyebrow">DATOS DE CUENTA</span>
+      <h2>Información personal</h2>
+      <form method="post" action="/perfil" class="perfil-form">
+        $:campo_csrf()
+        <label for="nombre">Nombre completo</label><input id="nombre" name="nombre" value="$perfil['nombre']" maxlength="100" autocomplete="name" required>
+        <label for="correo">Correo institucional</label><input id="correo" value="$perfil['correo']" readonly aria-readonly="true">
+        <button class="cq-btn cq-btn-green" type="submit">Guardar cambios</button>
+      </form>
+      <div class="perfil-membership"><span class="perfil-eyebrow">$('MI GRUPO' if u['rol'] == 'alumno' else 'MIS GRUPOS')</span>
+        $if grupos:
+          $for grupo in grupos:
+            <div class="perfil-group"><b>$grupo['nombre']</b>
+              $if u['rol'] == 'alumno':
+                <span>$((grupo.get('usuarios') or {}).get('nombre', 'Docente'))</span>
+              $else:
+                <a href="/grupos/ver/$firmar('grupo', grupo['id_grupo'])">Abrir aula →</a>
+            </div>
+        $else:
+          <p>$('Aún no estás inscrito en un grupo.' if u['rol'] == 'alumno' else 'Aún no has creado grupos.') <a href="/grupos">Ver grupos</a></p>
+      </div>
+      <a class="perfil-password-link" href="/recuperar">¿Necesitas restablecer tu contraseña?</a>
+    </section>
+  </div>
+</section>

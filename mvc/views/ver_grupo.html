@@ -1,14 +1,16 @@
-$def with (u, g, asigs, avance, practicas)
+$def with (u, g, asigs, avance, practicas, invitacion_url)
 $var titulo: $g['nombre']
 $var extra_head: <link rel="stylesheet" href="/static/css/admin.css">
 $ hg = firmar('grupo', g['id_grupo'])
 <section class="admin-page">
   <header class="admin-group-hero"><div><a class="admin-back-link" href="/grupos">← Volver a grupos</a><span class="admin-kicker">AULA VIRTUAL · $(u['rol'].upper())</span><h1>$g['nombre']</h1><p>Docente responsable: <strong>$g['usuarios']['nombre']</strong></p></div><div class="admin-access-code"><span>CÓDIGO DE ACCESO</span><strong>$g['codigo']</strong></div></header>
+  $if u['rol'] == 'docente':
+    <section class="group-invite-card"><div><span class="admin-kicker">INVITA A TU CLASE</span><h2>Comparte un enlace de invitación</h2><p>El alumno inicia sesión, cambia su contraseña temporal y confirma su lugar en este grupo.</p></div><div class="group-invite-actions"><input type="url" aria-label="Enlace de invitación" readonly value="$invitacion_url"><button class="admin-button admin-button-primary" type="button" data-copiar="$invitacion_url">Copiar invitación</button></div></section>
   <section class="admin-mini-stats" aria-label="Resumen del grupo"><article><span class="mini-stat-icon mini-users">◎</span><div><strong>$len(avance)</strong><small>Alumnos inscritos</small></div></article><article><span class="mini-stat-icon mini-practices">◈</span><div><strong>$len(asigs)</strong><small>Prácticas asignadas</small></div></article></section>
   <section class="admin-table-card">
     <div class="admin-list-toolbar"><div><span class="admin-kicker">SEGUIMIENTO ACADÉMICO</span><h2>Avance del grupo</h2><p>Puntajes obtenidos por cada alumno en las prácticas asignadas.</p></div></div>
     $if not avance:
-      <div class="admin-empty-state"><span>◎</span><b>El grupo todavía no tiene alumnos</b><small>Comparte el código de acceso para que puedan unirse.</small></div>
+      <div class="admin-empty-state"><span>◎</span><b>El grupo todavía no tiene alumnos</b><small>Copia el enlace de invitación de arriba para que puedan entrar.</small></div>
     $else:
       <div class="admin-table-scroll"><table class="admin-table admin-progress-table"><thead><tr><th>Alumno</th>
         $for a in asigs:

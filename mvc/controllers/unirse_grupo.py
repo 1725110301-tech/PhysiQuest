@@ -17,6 +17,8 @@ class UnirseGrupo:
             ctx.avisar("Ya perteneces a ese grupo", "info")
         elif estado == "invalido":
             ctx.avisar("Código inválido", "error")
+        elif estado == "otro_grupo":
+            ctx.avisar("Ya estás inscrito en otro grupo. Solo puedes pertenecer a uno.", "error")
         else:
             ctx.avisar("No se pudo completar la inscripción", "error")
         raise web.seeother("/grupos")

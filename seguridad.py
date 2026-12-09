@@ -59,8 +59,10 @@ def usuario_actual(session) -> dict | None:
             borrar_cookie_auth()
             return None
         session.update({"token": token, "id_usuario": id_usuario,
-                        "nombre": usuario["nombre"], "rol": usuario["rol"]})
-        return {"id_usuario": id_usuario, "nombre": usuario["nombre"], "rol": usuario["rol"]}
+                        "nombre": usuario["nombre"], "rol": usuario["rol"],
+                        "cambio_password_pendiente": usuario.get("cambio_password_pendiente", False)})
+        return {"id_usuario": id_usuario, "nombre": usuario["nombre"], "rol": usuario["rol"],
+                "cambio_password_pendiente": usuario.get("cambio_password_pendiente", False)}
     except Exception:
         logger.exception("Error validando sesion")
         return None
@@ -86,6 +88,9 @@ def exigir(session, *roles: str) -> dict:
     if roles and u["rol"] not in roles:
         logger.warning("Acceso denegado: usuario %s (%s) a %s", u["id_usuario"], u["rol"], web.ctx.path)
         raise web.seeother("/dashboard")
+    if (u["rol"] in ("alumno", "docente") and u["cambio_password_pendiente"]
+            and web.ctx.get("path") not in ("/perfil/primer-acceso", "/cerrar_sesion")):
+        raise web.seeother("/perfil/primer-acceso")
     return u
 
 
