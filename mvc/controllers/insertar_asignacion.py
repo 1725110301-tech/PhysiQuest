@@ -24,6 +24,8 @@ class InsertarAsignacion:
             ctx.avisar("Práctica asignada. Actívala cuando quieras que el grupo pueda realizarla")
             raise web.seeother("/grupos/ver/" + seguridad.firmar("grupo", g["id_grupo"]))
         msgs = {"existe": "Esa práctica ya está asignada al grupo", "pasada": "La fecha límite debe ser futura",
+                "lejana": "La fecha límite no puede ser mayor a 4 meses",
                 "invalido": "Revisa la práctica y la fecha límite",
                 "error": "No se pudo guardar. Revisa la zona horaria del servidor e inténtalo de nuevo"}
         return ctx.render.form_asignacion(g, model_practicas.listar(), msgs[estado])
+        

@@ -1,4 +1,5 @@
 """Asignaciones: alta, activacion (RF-05) y cierre automatico por fecha limite (RF-13)."""
+import calendar
 import logging
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -8,6 +9,12 @@ from mvc.models.conexion import get_db
 
 logger = logging.getLogger(__name__)
 _SEL = "*, practicas(nombre, puntuacion_maxima), grupos(id_grupo, nombre, id_docente)"
+
+
+def _sumar_meses(fecha: datetime, meses: int) -> datetime:
+    m = fecha.month - 1 + meses
+    anio, mes = fecha.year + m // 12, m % 12 + 1
+    return fecha.replace(year=anio, month=mes, day=min(fecha.day, calendar.monthrange(anio, mes)[1]))
 
 
 def cerrar_vencidas() -> None:
@@ -65,6 +72,8 @@ def crear(id_grupo: int, id_practica: int, fecha_limite: str) -> str:
         except ZoneInfoNotFoundError:
             logger.exception("No se encuentra la zona horaria %s; instala las dependencias del proyecto", ZONA_HORARIA)
             return "error"
+    if fecha > _sumar_meses(datetime.now(fecha.tzinfo), 4):
+        return "lejana"
     fecha = fecha.astimezone(timezone.utc).replace(tzinfo=None)
     if fecha <= ahora():
         return "pasada"

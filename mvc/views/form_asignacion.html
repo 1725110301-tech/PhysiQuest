@@ -22,26 +22,37 @@ $var extra_head: <link rel="stylesheet" href="/static/css/admin.css">
     <label for="fecha_limite">Fecha y hora de cierre</label>
     <input id="fecha_limite" name="fecha_limite" type="datetime-local" required>
     <small class="nota">La hora se interpreta en la zona horaria configurada para el laboratorio.</small>
-        <script>
+    <script>
     (function () {
       var campo = document.getElementById('fecha_limite');
       if (!campo) return;
-      var aviso = 'Elige una fecha y hora futuras.';
       function dos(n) { return String(n).padStart(2, '0'); }
-      function fijarMinimo() {
+      function formato(d) {
+        return d.getFullYear() + '-' + dos(d.getMonth() + 1) + '-' + dos(d.getDate()) + 'T' + dos(d.getHours()) + ':' + dos(d.getMinutes());
+      }
+      function fijarLimites() {
         var d = new Date();
         d.setSeconds(0, 0);
         d.setMinutes(d.getMinutes() + 1);
-        campo.min = d.getFullYear() + '-' + dos(d.getMonth() + 1) + '-' + dos(d.getDate()) + 'T' + dos(d.getHours()) + ':' + dos(d.getMinutes());
+        campo.min = formato(d);
+        var dia = d.getDate();
+        d.setDate(1);
+        d.setMonth(d.getMonth() + 4);
+        d.setDate(Math.min(dia, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
+        d.setMinutes(d.getMinutes() - 1);
+        campo.max = formato(d);
       }
       function revisar() {
-        campo.setCustomValidity(campo.value && campo.value < campo.min ? aviso : '');
+        var aviso = '';
+        if (campo.value && campo.value < campo.min) aviso = 'Elige una fecha y hora futuras.';
+        else if (campo.value && campo.value > campo.max) aviso = 'La fecha límite no puede ser mayor a 4 meses.';
+        campo.setCustomValidity(aviso);
       }
-      fijarMinimo();
-      campo.addEventListener('focus', fijarMinimo);
+      fijarLimites();
+      campo.addEventListener('focus', fijarLimites);
       campo.addEventListener('input', revisar);
       campo.form.addEventListener('submit', function (e) {
-        fijarMinimo();
+        fijarLimites();
         revisar();
         if (!campo.checkValidity()) { e.preventDefault(); campo.reportValidity(); }
       });
