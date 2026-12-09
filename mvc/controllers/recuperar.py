@@ -48,8 +48,8 @@ class Restablecer:
     def POST(self):
         d = web.input(token="", password="", confirmar="", csrf="")
         seguridad.exigir_csrf(ctx.session, d.csrf)
-        if len(d.password) < 8 or len(d.password) > 72:
-            return ctx.render.restablecer(d.token, "La contraseña debe tener entre 8 y 72 caracteres.")
+        if len(d.password) < 10 or len(d.password) > 72:
+            return ctx.render.restablecer(d.token, "La contraseña debe tener entre 10 y 72 caracteres.")
         if d.password != d.confirmar:
             return ctx.render.restablecer(d.token, "Las contraseñas no coinciden.")
         usuario = model_usuarios.por_token_recuperacion(d.token) if d.token else None
