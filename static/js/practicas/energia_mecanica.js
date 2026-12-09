@@ -1,66 +1,87 @@
 (function (root) {
   'use strict';
-  const MC = root.MotorCore, G = 9.81, PISTA = 350, BASE = 390, RADIO = 16;
+  const MC = root.MotorCore, G = 9.81, C = MC.COLOR, f = MC.fmt;
+  const X0 = 70, SUELO = 410, R = 14, BX = 610, BW = 40, BTOP = 90, BH = 260;
 
   MC.registrar('energia_mecanica', {
-    tMax: 8,
+    nombre: 'Energía potencial y cinética',
+    tMax: 15,
     controles: [
-      { id: 'altura', etiqueta: 'Altura inicial', unidad: 'm', min: 2, max: 25, paso: 0.5, valor: 8 },
-      { id: 'masa', etiqueta: 'Masa del carrito', unidad: 'kg', min: 0.5, max: 20, paso: 0.5, valor: 2 },
-      { id: 'angulo', etiqueta: 'Ángulo de la rampa', unidad: '°', min: 15, max: 65, paso: 1, valor: 35 }
+      { id: 'altura', etiqueta: 'Altura inicial', unidad: 'm', min: 1, max: 25, paso: 0.5, valor: 8 },
+      { id: 'masa', etiqueta: 'Masa del carrito', unidad: 'kg', min: 0.5, max: 20, paso: 0.5, valor: 4 },
+      { id: 'angulo', etiqueta: 'Inclinación de la rampa', unidad: '°', min: 15, max: 65, paso: 1, valor: 35, nota: 'Pista sin fricción.' }
     ],
-    prediccion: { etiqueta: 'Energía cinética final', unidad: 'J', min: 0 },
-    nuevoObjetivo() { return { energia: [100, 200, 400, 800, 1200, 2000, 3200][Math.floor(Math.random() * 7)] }; },
-    retoTexto(o) { return `Reto: configura el carrito para que llegue al final con ${o.energia} J de energía cinética. Considera que la pista no tiene fricción.`; },
-    valorReal(ctx) { return ctx.valores.masa * G * ctx.valores.altura; },
-    puntuar(ctx, predicha, max) { return Math.round(max * (0.7 * MC.precision(this.valorReal(ctx), ctx.objetivo.energia) + 0.3 * MC.precision(predicha, this.valorReal(ctx)))); },
-    resumenReto(ctx) { return `Objetivo: ${ctx.objetivo.energia} J · Energía lograda: ${this.valorReal(ctx).toFixed(1)} J.`; },
-    crear() { return { distancia: 0, velocidad: 0, energiaCinetica: 0 }; },
-    paso(ctx) {
-      const e = ctx.estado, v = ctx.valores, theta = v.angulo * Math.PI / 180, largo = v.altura / Math.sin(theta), a = G * Math.sin(theta);
-      e.distancia = Math.min(largo, 0.5 * a * ctx.t * ctx.t);
-      e.velocidad = Math.sqrt(Math.max(0, 2 * a * e.distancia));
-      e.energiaCinetica = 0.5 * v.masa * e.velocidad * e.velocidad;
-      return e.distancia >= largo;
+    prediccion: { etiqueta: 'rapidez al llegar abajo', unidad: 'm/s', min: 0, decimales: 2, pista: 'Iguala mgh = ½ m v². ¿Importan la masa o el ángulo?' },
+    nuevoObjetivo(prev) { return { E: MC.elegir([100, 250, 500, 800, 1200, 2000, 3000], prev && prev.E) }; },
+    retoTexto(o) { return `Configura la rampa para que el carrito llegue abajo con <b>${o.E} J</b> de energía cinética.`; },
+    metaTexto(o) { return `${o.E} J de energía cinética`; },
+
+    crear(ctx) {
+      const v = ctx.valores, th = v.angulo * Math.PI / 180, h = v.altura, L = h / Math.sin(th), a = G * Math.sin(th);
+      const esc = Math.min(30, 300 / h, 430 / (h / Math.tan(th)));
+      return { th, h, L, a, esc, tLlegada: Math.sqrt(2 * L / a), Et: v.masa * G * h, vFinal: Math.sqrt(2 * G * h), tt: 0, s: 0, vel: 0 };
     },
+    duracion(ctx) { return ctx.estado.tLlegada; },
+    paso(ctx) {
+      const e = ctx.estado;
+      e.tt = Math.min(ctx.t, e.tLlegada);
+      e.s = Math.min(e.L, 0.5 * e.a * e.tt * e.tt);
+      e.vel = e.a * e.tt;
+      return ctx.t >= e.tLlegada;
+    },
+    alturaActual(e) { return Math.max(0, e.h - e.s * Math.sin(e.th)); },
     telemetria(ctx) {
-      const v = ctx.valores, e = ctx.estado;
-      return [['Tiempo', ctx.t.toFixed(2) + ' s'], ['Velocidad', e.velocidad.toFixed(1) + ' m/s'], ['Energía cinética', e.energiaCinetica.toFixed(0) + ' J']];
+      const e = ctx.estado, m = ctx.valores.masa, hAct = this.alturaActual(e);
+      return [['Altura', f(hAct, 2) + ' m'], ['E. potencial', f(m * G * hAct, 0) + ' J'], ['E. cinética', f(0.5 * m * e.vel * e.vel, 0) + ' J']];
+    },
+    evaluar(ctx) {
+      const e = ctx.estado;
+      return { nombre: 'Energía cinética final', logrado: e.Et, meta: ctx.objetivo.E, unidad: 'J', decimales: 0, real: e.vFinal };
     },
     resultado(ctx) {
-      const v = ctx.valores, E = this.valorReal(ctx), speed = Math.sqrt(2 * G * v.altura);
-      return { mensaje: `La energía potencial inicial (mgh) se transformó en energía cinética. Sin fricción, la masa cambia la energía total, pero no la rapidez final: ${speed.toFixed(2)} m/s.`,
-        telemetria: { masa_kg: v.masa, altura_m: v.altura, angulo_grados: v.angulo, energia_potencial_J: +E.toFixed(2), energia_cinetica_final_J: +E.toFixed(2), velocidad_final_ms: +speed.toFixed(2) } };
+      const e = ctx.estado, v = ctx.valores;
+      return {
+        mensaje: `Los ${f(e.Et, 0)} J de energía potencial se convirtieron en energía cinética. El carrito llegó a ${f(e.vFinal, 2)} m/s: esa rapidez solo depende de la altura, no de la masa ni de la inclinación.`,
+        tabla: [['Energía mecánica total', f(e.Et, 1) + ' J'], ['Tiempo de bajada', f(e.tLlegada, 2) + ' s'], ['Largo de la rampa', f(e.L, 2) + ' m'], ['Velocidad final', f(e.vFinal, 2) + ' m/s']],
+        telemetria: { masa_kg: v.masa, altura_m: v.altura, angulo_grados: v.angulo, energia_potencial_J: +e.Et.toFixed(2), energia_cinetica_final_J: +e.Et.toFixed(2), velocidad_final_ms: +e.vFinal.toFixed(3) }
+      };
     },
-    dibujar(g, ctx) {
-      const v = ctx.valores, e = ctx.estado, theta = v.angulo * Math.PI / 180, lengthPx = 160 + (v.altura - 2) / 23 * (PISTA - 160), dx = lengthPx * Math.cos(theta), dy = lengthPx * Math.sin(theta);
-      const top = { x: 92, y: BASE - dy }, bottom = { x: top.x + dx, y: BASE }, t = Math.max(0, Math.min(1, e.distancia / (v.altura / Math.sin(theta)))), bx = top.x + dx * t, by = top.y + dy * t;
-      g.beginFill(0x071b30).drawRect(0, 0, 800, 480).endFill();
-      g.lineStyle(1, 0x7ba0bc, 0.09);
-      for (let x = 35; x < 800; x += 40) g.moveTo(x, 40).lineTo(x, 440);
-      for (let y = 50; y < 480; y += 40) g.moveTo(25, y).lineTo(780, y);
-      g.lineStyle(4, 0x819eb2, 0.62).moveTo(48, BASE + 25).lineTo(770, BASE + 25);
-      g.beginFill(0x153953, 0.86).drawPolygon([top.x, top.y, bottom.x, bottom.y, bottom.x, BASE + 22, top.x, BASE + 22]).endFill();
-      g.lineStyle(5, 0x5ae29a, 0.92).moveTo(top.x, top.y).lineTo(bottom.x, bottom.y);
-      g.lineStyle(2, 0x88b7ce, 0.7).moveTo(top.x, top.y + 15).lineTo(bottom.x, bottom.y + 15);
-      g.lineStyle(2, 0xffbd52, 0.75).moveTo(top.x - 32, top.y).lineTo(top.x - 32, BASE);
-      for (let i = 0; i <= 5; i++) {
-        const yy = top.y + dy * i / 5, xx = top.x - 37;
-        g.lineStyle(1, 0xffbd52, 0.65).moveTo(xx, yy).lineTo(xx + 9, yy);
-      }
-      g.lineStyle(0).beginFill(0x091e31, 0.62).drawEllipse(bx, by + 20, 27, 8).endFill();
-      g.lineStyle(4, 0x71e8a3, 0.22).beginFill(0x1bb96d).drawCircle(bx, by - 19, RADIO + 6).endFill();
-      g.lineStyle(3, 0xe5fff0, 0.96).beginFill(0x37ce83).drawCircle(bx, by - 19, RADIO).endFill();
-      const full = 300;
-      g.beginFill(0x0d2e4c).drawRoundedRect(235, 65, 330, 96, 16).endFill();
-      g.lineStyle(1, 0x8ca9bc, 0.28).drawRoundedRect(235, 65, 330, 96, 16);
-      g.beginFill(0x143d58).drawRoundedRect(260, 126, full, 12, 6).endFill();
-      g.beginFill(0x4fd695).drawRoundedRect(260, 126, Math.max(6, full * t), 12, 6).endFill();
-      g.beginFill(0xffbd52).drawRoundedRect(260, 146, Math.max(6, full * (1 - t)), 6, 3).endFill();
-      const marker = Math.min(780, bx + 80 * Math.cos(theta));
-      g.lineStyle(2, 0xffbd52, 0.8).moveTo(bx, by - 55).lineTo(bx, by - 28);
-      g.lineStyle(2, 0x4fd695, 0.78).moveTo(bx, by - 40).lineTo(marker, by - 40);
-      g.lineStyle(0).beginFill(0xeffff5).drawCircle(marker, by - 40, 4).endFill();
+
+    dibujar(p, ctx) {
+      const g = p.g, e = ctx.estado, v = ctx.valores, esc = e.esc;
+      p.fondo(40);
+      const arriba = { x: X0, y: SUELO - e.h * esc }, abajo = { x: X0 + e.h / Math.tan(e.th) * esc, y: SUELO };
+      g.lineStyle(0).beginFill(0x061a2c).drawRect(0, SUELO, 800, 480 - SUELO).endFill();
+      g.lineStyle(0).beginFill(C.verdeOscuro).drawRect(0, SUELO, 800, 4).endFill();
+      g.lineStyle(0).beginFill(0x24496b).drawPolygon([arriba.x, arriba.y, abajo.x, abajo.y, arriba.x, SUELO]).endFill();
+      g.lineStyle(4, C.verde, 0.9).moveTo(arriba.x, arriba.y).lineTo(abajo.x, abajo.y).lineTo(Math.min(560, abajo.x + 90), SUELO);
+      g.lineStyle(2, C.amarillo, 0.7).moveTo(arriba.x - 22, arriba.y).lineTo(arriba.x - 22, SUELO);
+      g.lineStyle(2, C.amarillo, 0.7).moveTo(arriba.x - 28, arriba.y).lineTo(arriba.x - 16, arriba.y);
+      p.texto(`h = ${f(e.h, 1)} m`, arriba.x + 8, (arriba.y + SUELO) / 2 + 20, { tam: 12, color: C.amarillo, ay: 0.5, negrita: true });
+      p.texto(`${v.angulo}°`, abajo.x - 52, SUELO - 8, { tam: 12, color: C.tenue, ax: 1, ay: 1 });
+
+      const tx = Math.cos(e.th), ty = Math.sin(e.th), nx = Math.sin(e.th), ny = -Math.cos(e.th);
+      const d = Math.min(e.s * esc, e.L * esc);
+      const cx = arriba.x + tx * d + nx * R, cy = arriba.y + ty * d + ny * R;
+      g.lineStyle(3, C.verde, 0.25).beginFill(0x169a58).drawCircle(cx, cy, R + 4).endFill();
+      g.lineStyle(2, 0xe5fff0).beginFill(0x2fcf7e).drawCircle(cx, cy, R).endFill();
+      p.texto(`${f(v.masa, 1)} kg`, cx + nx * 26, cy + ny * 26, { tam: 11, color: C.blanco, ax: 0.5, ay: 0.5 });
+      if (e.vel > 0.1 && !ctx.terminado) p.flecha(cx, cy, cx + tx * (14 + e.vel * 3), cy + ty * (14 + e.vel * 3), C.rojo, 3);
+
+      const m = v.masa, hAct = this.alturaActual(e), Ep = m * G * hAct, Ec = 0.5 * m * e.vel * e.vel, escE = BH / Math.max(e.Et, 1);
+      g.lineStyle(0).beginFill(0x06192d, 0.85).drawRoundedRect(BX - 30, BTOP - 46, 205, BH + 92, 12).endFill();
+      g.lineStyle(1, C.rejilla, 0.25).drawRoundedRect(BX - 30, BTOP - 46, 205, BH + 92, 12);
+      p.texto('ENERGÍA (J)', BX - 18, BTOP - 36, { tam: 11, color: C.tenue });
+      const barras = [['Ep', Ep, C.amarillo], ['Ec', Ec, C.verde], ['Total', Ep + Ec, C.azul]];
+      barras.forEach(([nombre, val, color], i) => {
+        const x = BX + i * (BW + 14), alto = val * escE;
+        g.lineStyle(1, C.rejilla, 0.3).drawRect(x, BTOP, BW, BH);
+        g.lineStyle(0).beginFill(color, 0.9).drawRect(x, BTOP + BH - alto, BW, alto).endFill();
+        p.texto(nombre, x + BW / 2, BTOP + BH + 8, { tam: 12, color, ax: 0.5, negrita: true });
+        p.texto(f(val, 0), x + BW / 2, BTOP + BH - alto - 4, { tam: 10, color: C.blanco, ax: 0.5, ay: 1, fijo: true });
+      });
+      p.texto(`t = ${f(e.tt, 2)} s`, 560, 24, { tam: 20, color: C.blanco, ax: 1, negrita: true });
+      if (ctx.terminado) p.texto(`v final = ${f(e.vFinal, 2)} m/s`, 30, 24, { tam: 16, color: C.verde, negrita: true });
     }
   });
 })(typeof window !== 'undefined' ? window : globalThis);

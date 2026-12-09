@@ -1,6 +1,6 @@
 $def with (u, a, clave, hash_asig)
 $var titulo: $a['practicas']['nombre']
-$var extra_head: <link rel="stylesheet" href="/static/css/simulador.css?v=lab-physics-20261208">
+$var extra_head: <link rel="stylesheet" href="/static/css/simulador.css?v=practicas-20261209">
 $ demo = u['rol'] != 'alumno'
 <section class="sim-page">
   <nav class="sim-breadcrumb" aria-label="Ruta">
@@ -21,7 +21,7 @@ $ demo = u['rol'] != 'alumno'
   $else:
     <section id="lab" class="lab" data-clave="$clave" data-asignacion="$hash_asig" data-max="$a['practicas']['puntuacion_maxima']" data-demo="$(1 if demo else 0)" data-csrf="$csrf()">
       <div class="lab-stage">
-      <div class="lab-lienzo"><div class="lab-canvas-toolbar"><div class="lab-canvas-label"><i></i><span data-lab-status>LISTO PARA EXPERIMENTAR</span></div><div class="lab-canvas-tools"><span class="lab-engine-tag">SIMULACIÓN EN TIEMPO REAL · 60 FPS</span><button id="btn-evidencia" class="lab-tool-btn" type="button" title="Descargar la simulación como imagen"><span aria-hidden="true">↧</span> Capturar</button></div></div><div id="lienzo"></div><div class="lab-canvas-footer"><div class="lab-legend"><span><i></i> Sistema</span>
+      <div class="lab-lienzo"><div class="lab-canvas-toolbar"><div class="lab-canvas-label"><i></i><span data-lab-status>LISTO PARA EXPERIMENTAR</span></div><div class="lab-canvas-tools"><span class="lab-engine-tag">MODELO FÍSICO EN TIEMPO REAL</span><button id="btn-evidencia" class="lab-tool-btn" type="button" title="Descargar la simulación como imagen"><span aria-hidden="true">↧</span> Capturar</button></div></div><div id="lienzo"></div><div class="lab-canvas-footer"><div class="lab-legend"><span><i></i> Sistema</span>
         $if clave == 'tiro_parabolico':
           <span><i></i> Trayectoria / objetivo</span>
         $elif clave == 'plano_inclinado':
@@ -36,7 +36,7 @@ $ demo = u['rol'] != 'alumno'
           <span><i></i> Energía potencial / cinética</span>
         $else:
           <span><i></i> Altura / velocidad</span>
-        </div><span class="lab-scale-note">MODELO FÍSICO · g = 9.81 m/s²</span></div></div>
+        </div><span class="lab-scale-note">g = 9.81 m/s² · sin resistencia del aire</span></div></div>
       <section class="lab-instruments" aria-label="Instrumentos de medición">
         <div class="instrument-heading"><div><span class="instrument-kicker">PANEL DE INSTRUMENTOS</span><h2>Datos en vivo</h2></div><span class="instrument-live"><i></i> EN DIRECTO</span></div>
         <div class="sim-progress" aria-live="polite"><div><span data-progress-label>PROGRESO DEL EXPERIMENTO</span><b data-progress-time>0.00 s</b></div><span class="sim-progress-track"><i data-progress-bar></i></span></div>
@@ -45,33 +45,33 @@ $ demo = u['rol'] != 'alumno'
       </section>
       </div>
       <aside class="lab-panel">
-        <div class="sim-panel-heading"><span class="sim-step"><i></i> MISIÓN ACTIVA</span><h2>Diseña el experimento</h2><p>Ajusta las variables y predice el resultado antes de iniciar el modelo.</p></div>
+        <div class="sim-panel-heading"><span class="sim-step"><i></i> MISIÓN ACTIVA</span><h2>Diseña el experimento</h2><p>1. Ajusta las variables · 2. Escribe tu predicción · 3. Ejecuta y compara.</p></div>
         <div id="reto" class="reto" aria-live="polite"></div>
         <div id="controles" class="controles"></div>
         <div class="lab-botones"><button id="btn-ejecutar" class="btn btn-verde" type="button"><span aria-hidden="true">▶</span> Ejecutar experimento</button><button id="btn-pausar" class="btn btn-claro" type="button" hidden><span aria-hidden="true">Ⅱ</span> Pausar</button><button id="btn-reiniciar" class="btn btn-claro" type="button"><span aria-hidden="true">↻</span> Repetir</button><button id="btn-nuevo-reto" class="btn btn-claro" type="button"><span aria-hidden="true">✳</span> Nuevo reto</button></div>
         <div id="resultado" class="resultado" aria-live="polite"></div>
         <details class="sim-guide"><summary><span>¿Qué debes observar?</span><b aria-hidden="true">＋</b></summary><div>
           $if clave == 'caida_libre':
-            <p>Compara la altura con el tiempo de caída. La masa no cambia el movimiento: observa cómo la gravedad acelera la esfera.</p><span class="sim-formula">h = ½ g t² <i>·</i> v = g t</span>
+            <p>Sin aire, todos los cuerpos caen con la misma aceleración. Los destellos verdes muestran la posición cada 0.25 s: cada vez están más separados porque la velocidad crece.</p><span class="sim-formula">h = ½ g t² <i>·</i> v = g t</span>
           $elif clave == 'tiro_parabolico':
-            <p>Observa la trayectoria, el punto más alto y la distancia donde aterriza. El ángulo y la rapidez inicial cambian el alcance.</p><span class="sim-formula">x = v₀ cos(θ) · t <i>·</i> g = 9.81 m/s²</span>
+            <p>El movimiento se separa en dos: horizontal con velocidad constante (flecha verde) y vertical con caída libre (flecha azul). El alcance depende de la velocidad, el ángulo y la altura de salida.</p><span class="sim-formula">x = v₀ cos θ · t <i>·</i> y = h + v₀ sen θ · t − ½ g t²</span>
           $elif clave == 'plano_inclinado':
-            <p>Compara la inclinación y la fricción. Si la componente de la gravedad no vence el rozamiento, el bloque no se desliza.</p><span class="sim-formula">a = g (sin θ − μ cos θ)</span>
+            <p>El peso (mg) se descompone a lo largo del plano. La fricción (f) se opone al movimiento. Si tan θ ≤ μ, el bloque se queda quieto. La masa no cambia la aceleración.</p><span class="sim-formula">a = g (sen θ − μ cos θ) <i>·</i> L = ½ a t²</span>
           $elif clave == 'movimiento_rectilineo':
-            <p>En MRU la velocidad se mantiene constante y la posición aumenta de forma lineal con el tiempo. Compara el valor medido con x = v · t.</p><span class="sim-formula">x = x₀ + v · t</span>
+            <p>En MRU la velocidad no cambia: los puntos verdes de cada segundo quedan igual de separados y la gráfica posición–tiempo es una recta.</p><span class="sim-formula">x = v · t</span>
           $elif clave == 'ley_hooke':
-            <p>La fuerza elástica apunta en sentido contrario al desplazamiento. Prueba cambiar la masa y la rigidez del resorte.</p><span class="sim-formula">T = 2π √(m/k)</span>
+            <p>La masa estira el resorte hasta el equilibrio (mg = kΔ) y oscila alrededor de esa línea. La fuerza del resorte siempre apunta hacia el equilibrio.</p><span class="sim-formula">F = −k x <i>·</i> T = 2π √(m/k)</span>
           $elif clave == 'pendulo_simple':
-            <p>Observa cómo la longitud de la cuerda cambia el periodo. La masa no aparece en la ecuación del péndulo ideal.</p><span class="sim-formula">T ≈ 2π √(L/g)</span>
+            <p>El periodo depende de la longitud de la cuerda, no de la masa. Con ángulos grandes el periodo real crece un poco respecto a la fórmula: compáralo en la bitácora.</p><span class="sim-formula">T ≈ 2π √(L/g)</span>
           $elif clave == 'energia_mecanica':
-            <p>Al descender, la energía potencial disminuye mientras la energía cinética aumenta. En una pista sin fricción, la energía total se conserva.</p><span class="sim-formula">mgh = ½ mv²</span>
+            <p>Al bajar, la energía potencial (Ep) se convierte en cinética (Ec) y la total se mantiene. La rapidez final solo depende de la altura.</p><span class="sim-formula">m g h = ½ m v² <i>·</i> v = √(2 g h)</span>
         </div></details>
       </aside>
     </section>
 </section>
 $if clave:
-  <script src="/static/vendor/matter.min.js?v=lab-physics-20261208"></script>
-  <script src="/static/vendor/pixi.min.js?v=lab-physics-20261208"></script>
-  <script src="/static/js/motor_core.js?v=lab-physics-20261208"></script>
-  <script src="/static/js/practicas/${clave}.js?v=lab-physics-20261208"></script>
-  <script src="/static/js/script.js?v=lab-physics-20261208"></script>
+  <script src="/static/vendor/pixi.min.js?v=practicas-20261209"></script>
+  <script src="/static/js/motor_core.js?v=practicas-20261209"></script>
+  <script src="/static/js/practicas/${clave}.js?v=practicas-20261209"></script>
+  <script src="/static/js/script.js?v=practicas-20261209"></script>
+  <link rel="stylesheet" href="/static/css/practicas.css?v=practicas-20261209">

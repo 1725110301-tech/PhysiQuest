@@ -1,0 +1,79 @@
+body.cq .lab{grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:18px;align-items:start}
+body.cq .lab-stage{display:grid;gap:14px;min-width:0}
+body.cq .lab-panel{position:sticky;top:88px;max-height:none}
+body.cq #lienzo canvas{width:100%!important;height:auto!important;display:block;touch-action:pan-y}
+
+body.cq .reto{display:grid;gap:6px;padding:12px 14px}
+body.cq .reto p{margin:0;line-height:1.5}
+body.cq .reto-titulo{font-family:var(--cq-mono);font-size:.62rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--cq-navy)}
+body.cq .reto-meta{justify-self:start;padding:3px 8px;border:2px solid var(--cq-navy);background:#fff;font-family:var(--cq-mono);font-size:.68rem;color:var(--cq-navy)}
+
+body.cq .control{padding:10px 12px;border:1px solid #d8e3ea;background:#fff}
+body.cq .control-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+body.cq .control-heading label{margin:0}
+body.cq .control-output{flex:none;padding:2px 7px;border:1px solid #bfe3cd;background:#ecf9f1;color:var(--cq-green);font-family:var(--cq-mono);font-size:.72rem;font-weight:700;white-space:nowrap}
+body.cq .control-campos{display:flex;gap:10px;align-items:center}
+body.cq .control-campos input[type=range]{flex:1;min-width:0;height:28px}
+body.cq .control-campos input[type=number]{width:84px;flex:none;padding:7px 8px}
+body.cq .control-nota{display:block;margin-top:5px;color:var(--cq-muted);font-size:.72rem;line-height:1.4}
+body.cq .error-campo{display:block;margin-top:4px;color:#b42318;font-size:.72rem}
+body.cq .error-campo[hidden]{display:none}
+body.cq input.invalido{border-color:#d92d20!important;background:#fff5f4}
+
+body.cq .control-prediccion{margin-top:4px;border:2px solid var(--cq-navy);background:#f4f9ff;box-shadow:3px 3px 0 var(--cq-navy)}
+body.cq .control-prediccion label{display:block;margin-bottom:8px}
+body.cq .control-prediccion input{width:100%;padding:10px 12px;border:2px solid var(--cq-navy);font-family:var(--cq-mono);font-size:1rem;background:#fff}
+body.cq .control-prediccion input:focus{outline:3px solid #8fd3ad;outline-offset:1px}
+
+body.cq .lab-botones{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+body.cq .lab-botones #btn-ejecutar,body.cq .lab-botones #btn-pausar{grid-column:1/-1}
+body.cq .lab-botones #btn-ejecutar{min-height:46px;font-size:.92rem}
+body.cq .lab-botones #btn-ejecutar:disabled{opacity:.55;cursor:not-allowed}
+body.cq .lab-botones .btn{min-height:42px}
+body.cq .lab-botones [hidden]{display:none!important}
+
+body.cq .telemetria{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+body.cq .telemetria span{display:block;margin-bottom:4px}
+
+body.cq .resultado{padding:14px}
+body.cq .resultado-mensaje{line-height:1.5}
+body.cq .resultado-desglose{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+body.cq .resultado-desglose>div{display:grid;gap:2px;padding:10px;border:2px solid var(--cq-navy);background:#fff}
+body.cq .resultado-desglose span{font-family:var(--cq-mono);font-size:.58rem;letter-spacing:.08em;color:var(--cq-muted)}
+body.cq .resultado-desglose b{font-family:var(--cq-mono);font-size:.95rem;color:var(--cq-ink)}
+body.cq .resultado-desglose small{color:var(--cq-muted);font-size:.7rem}
+body.cq .resultado-desglose strong{margin-top:4px;font-family:var(--cq-mono);font-size:.85rem;color:#b54708}
+body.cq .resultado-desglose .pleno{border-color:var(--cq-green);background:#ecf9f1}
+body.cq .resultado-desglose .pleno strong{color:var(--cq-green)}
+body.cq .resultado-mediciones{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+body.cq .resultado-mediciones>div{display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border:1px solid #cfe6d8;background:#fff;font-size:.72rem}
+body.cq .resultado-mediciones b{font-family:var(--cq-mono);white-space:nowrap}
+
+@media (max-width:900px){
+  body.cq .lab{grid-template-columns:minmax(0,1fr)}
+  body.cq .lab-stage{display:contents}
+  body.cq .lab-lienzo{order:1}
+  body.cq .lab-panel{order:2;position:static}
+  body.cq .lab-instruments{order:3}
+}
+@media (max-width:600px){
+  body.cq .sim-page{gap:12px}
+  body.cq .sim-header{padding:16px}
+  body.cq .sim-header-facts{display:none}
+  body.cq .sim-xp-badge{display:flex;align-items:baseline;gap:8px;justify-content:flex-start}
+  body.cq .lab-canvas-toolbar{padding:8px}
+  body.cq .lab-engine-tag{display:none}
+  body.cq .lab-panel{padding:14px}
+  body.cq .resultado-desglose,body.cq .resultado-mediciones{grid-template-columns:1fr}
+  body.cq .control-campos input[type=number]{width:72px}
+}
+
+body.cq .sim-page{overflow-x:clip}
+body.cq .sim-header,body.cq .lab-instruments{overflow:hidden}
+body.cq .reto-titulo{display:none}
+body.cq .control,body.cq .control-campos input[type=number],body.cq .control-output,body.cq .lab-instruments,body.cq .telemetria div,body.cq .resultado-mediciones>div{border-radius:0}
+@media (max-width:600px){
+  body.cq .lab-lienzo{display:flex;flex-direction:column}
+  body.cq .lab-canvas-toolbar{position:static;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;background:#081d33}
+  body.cq .lab-canvas-label,body.cq .lab-canvas-tools{position:static}
+}

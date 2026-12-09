@@ -1,90 +1,92 @@
 (function (root) {
   'use strict';
-  const MC = root.MotorCore, G = 9.81, PPM = 4.2, SUELO = 450, X = 400, R = 12;
+  const MC = root.MotorCore, G = 9.81, C = MC.COLOR, f = MC.fmt;
+  const SUELO = 430, TOPE = 40, H_MAX = 100, ESC = (SUELO - TOPE) / H_MAX, X = 470, R = 13, ESTROBO = 0.25;
 
   MC.registrar('caida_libre', {
     nombre: 'Caída libre',
-    tMax: 20,
+    tMax: 10,
     controles: [
-      { id: 'altura', etiqueta: 'Altura', unidad: 'm', min: 1, max: 100, paso: 1, valor: 20 },
-      { id: 'masa', etiqueta: 'Masa', unidad: 'kg', min: 0.1, max: 100, paso: 0.1, valor: 5 }
+      { id: 'altura', etiqueta: 'Altura de lanzamiento', unidad: 'm', min: 1, max: 100, paso: 0.5, valor: 20 },
+      { id: 'masa', etiqueta: 'Masa de la esfera', unidad: 'kg', min: 0.1, max: 50, paso: 0.1, valor: 5, nota: 'Sin resistencia del aire.' }
     ],
-    prediccion: { etiqueta: 'Tiempo de caída', unidad: 's', min: Number.MIN_VALUE },
-    valorReal(ctx) { return ctx.estado.tCaida || Math.sqrt(2 * ctx.valores.altura / G); },
-    nuevoObjetivo() { const ts = [1.5, 2, 2.5, 3, 3.5]; return { t: ts[Math.floor(Math.random() * ts.length)] }; },
-    retoTexto(o) { return `Reto: la esfera debe tardar ${o.t.toFixed(1)} s en llegar al suelo (g = 9.81 m/s²). ¿Desde qué altura la sueltas? Pista: la masa no influye.`; },
-    puntuar(ctx, predicha, max) {
-      if (ctx.estado.tCaida === null) return 0;
-      const real = ctx.estado.tCaida;
-      return Math.round(max * (0.75 * MC.precision(real, ctx.objetivo.t) + 0.25 * MC.precision(predicha, real)));
-    },
-    resumenReto(ctx) {
-      const real = ctx.estado.tCaida;
-      return real === null ? 'La esfera no alcanzó el suelo. Ajusta la altura y vuelve a intentarlo.'
-        : `Meta: ${ctx.objetivo.t.toFixed(1)} s · Alcanzaste: ${real.toFixed(2)} s.`;
-    },
+    prediccion: { etiqueta: 'tiempo de caída', unidad: 's', min: 0, decimales: 2, pista: 'Usa h = ½ g t² y despeja t.' },
+    nuevoObjetivo(prev) { return { t: MC.elegir([1.5, 2, 2.5, 3, 3.5, 4], prev && prev.t) }; },
+    retoTexto(o) { return `Suelta la esfera desde la altura correcta para que tarde exactamente <b>${f(o.t, 1)} s</b> en tocar el suelo (g = 9.81 m/s²). ¿La masa importa?`; },
+    metaTexto(o) { return `${f(o.t, 1)} s de caída`; },
 
     crear(ctx) {
-      const M = ctx.M;
-      ctx.engine.gravity.x = 0; ctx.engine.gravity.y = 1; ctx.engine.gravity.scale = G * PPM / 1e6;
-      const bola = M.Bodies.circle(X, SUELO - ctx.valores.altura * PPM - R, R,
-        { frictionAir: 0, friction: 0, restitution: 0 });
-      M.Body.setMass(bola, ctx.valores.masa);
-      M.Composite.add(ctx.world, bola);
-      return { bola, tCaida: null, vImpacto: 0 };
+      const h = ctx.valores.altura;
+      return { h, tCaida: Math.sqrt(2 * h / G), tt: 0, y: h, v: 0, estrobo: [] };
     },
-
+    duracion(ctx) { return ctx.estado.tCaida; },
     paso(ctx) {
-      const b = ctx.estado.bola, vy = b.position.y - b.positionPrev.y;
-      if (b.position.y + R >= SUELO) {
-        const exceso = b.position.y + R - SUELO;
-        ctx.estado.tCaida = ctx.t + 0.5 * ctx.dt / 1000 - (exceso / vy) * (ctx.dt / 1000);
-        ctx.estado.vImpacto = G * ctx.estado.tCaida;
-        return true;
-      }
-      return false;
+      const e = ctx.estado;
+      e.tt = Math.min(ctx.t, e.tCaida);
+      e.y = Math.max(0, e.h - 0.5 * G * e.tt * e.tt);
+      e.v = G * e.tt;
+      const marca = Math.floor(e.tt / ESTROBO);
+      if (marca > e.estrobo.length - 1 && e.tt < e.tCaida) e.estrobo.push(e.y);
+      return ctx.t >= e.tCaida;
     },
-
     telemetria(ctx) {
-      const b = ctx.estado.bola, h = (SUELO - R - b.position.y) / PPM, v = (b.position.y - b.positionPrev.y) * 60 / PPM;
-      return [['Tiempo', ctx.t.toFixed(2) + ' s'], ['Altura', Math.max(0, h).toFixed(1) + ' m'], ['Velocidad', v.toFixed(1) + ' m/s']];
+      const e = ctx.estado;
+      return [['Tiempo', f(e.tt, 2) + ' s'], ['Altura', f(e.y, 1) + ' m'], ['Velocidad', f(e.v, 1) + ' m/s']];
     },
-
+    evaluar(ctx) {
+      const t = ctx.estado.tCaida;
+      return { nombre: 'Tiempo de caída', logrado: t, meta: ctx.objetivo.t, unidad: 's', decimales: 2, real: t };
+    },
     resultado(ctx) {
-      const e = ctx.estado, t = e.tCaida;
-      const teorico = Math.sqrt(2 * ctx.valores.altura / G);
-      return { xp: 0, mensaje: `Tiempo de caída teórico: ${teorico.toFixed(2)} s. Velocidad de impacto: ${e.vImpacto.toFixed(1)} m/s. La masa no cambia el tiempo de caída.`,
-        telemetria: { masa_kg: ctx.valores.masa, altura_m: ctx.valores.altura, gravedad: G, tiempo_caida_s: +t.toFixed(3) } };
+      const e = ctx.estado, v = G * e.tCaida;
+      return {
+        mensaje: `Desde ${f(e.h, 1)} m la esfera tardó ${f(e.tCaida, 2)} s y llegó a ${f(v, 1)} m/s. La masa (${f(ctx.valores.masa, 1)} kg) no cambió nada: todos los cuerpos caen con la misma aceleración.`,
+        tabla: [['Altura usada', f(e.h, 1) + ' m'], ['Tiempo de caída', f(e.tCaida, 3) + ' s'], ['Velocidad de impacto', f(v, 2) + ' m/s'], ['Aceleración', '9.81 m/s²']],
+        telemetria: { altura_m: e.h, masa_kg: ctx.valores.masa, tiempo_caida_s: +e.tCaida.toFixed(3), velocidad_impacto_ms: +v.toFixed(2) }
+      };
     },
 
-    dibujar(g, ctx) {
-      const b = ctx.estado.bola, objetivoAltura = 0.5 * G * ctx.objetivo.t * ctx.objetivo.t;
-      g.beginFill(0x061c32, 0.22).drawRect(0, 0, 800, SUELO).endFill();
-      g.lineStyle(1, 0x91b4cc, 0.08);
-      for (let x = 40; x <= 760; x += 40) g.moveTo(x, 42).lineTo(x, SUELO);
-      for (let m = 0; m <= 100; m += 10) { const y = SUELO - m * PPM; g.moveTo(40, y).lineTo(760, y); }
-      g.lineStyle(2, 0x8aaac1, 0.65).moveTo(40, SUELO).lineTo(40, SUELO - 100 * PPM);
-      g.lineStyle(1, 0xffd54a, 0.56).moveTo(X, SUELO - ctx.valores.altura * PPM).lineTo(X, SUELO);
-      // Marca la altura teórica que cumpliría el tiempo objetivo del reto.
-      if (objetivoAltura <= 100) {
-        const yObjetivo = SUELO - objetivoAltura * PPM;
-        g.lineStyle(2, 0x47dc91, 0.75);
-        for (let x = 50; x < 760; x += 18) g.moveTo(x, yObjetivo).lineTo(Math.min(x + 9, 760), yObjetivo);
-        g.lineStyle(2, 0x47dc91, 0.85).drawCircle(X, yObjetivo, 7);
+    dibujar(p, ctx) {
+      const g = p.g, e = ctx.estado, yPx = m => SUELO - m * ESC;
+      p.fondo(40);
+      g.lineStyle(2, C.rejilla, 0.5).moveTo(90, SUELO).lineTo(90, TOPE);
+      for (let m = 0; m <= H_MAX; m += 5) {
+        const y = yPx(m), mayor = m % 10 === 0;
+        g.lineStyle(mayor ? 2 : 1, C.rejilla, mayor ? 0.6 : 0.35).moveTo(90, y).lineTo(mayor ? 102 : 97, y);
+        if (mayor) p.texto(`${m} m`, 82, y, { tam: 11, color: C.tenue, ax: 1, ay: 0.5 });
       }
-      g.beginFill(0x071b2d).drawRect(0, SUELO, 800, 30).endFill();
-      g.beginFill(0x0a9b51).drawRect(0, SUELO, 800, 5).endFill();
-      g.lineStyle(1, 0x91b4cc, 0.16);
-      for (let x = 0; x < 800; x += 24) g.moveTo(x, SUELO + 14).lineTo(x + 10, SUELO + 30);
-      g.lineStyle(0).beginFill(0x031321, 0.42).drawEllipse(b.position.x + 2, SUELO - 2, 15, 4).endFill();
-      g.lineStyle(3, 0x71e8a3, 0.18).beginFill(0x19a75c).drawCircle(b.position.x, b.position.y, R + 5).endFill();
-      g.lineStyle(2, 0xd9ffea, 0.95).beginFill(0x20bd69).drawCircle(b.position.x, b.position.y, R).endFill();
-      const v = (b.position.y - b.positionPrev.y) * 4;                                       // vector de velocidad
-      if (v > 1) {
-        const largo = Math.min(75, v);
-        g.lineStyle(3, 0xff775f).moveTo(b.position.x + 23, b.position.y).lineTo(b.position.x + 23, b.position.y + largo);
-        g.lineStyle(3, 0xff775f).moveTo(b.position.x + 23, b.position.y + largo).lineTo(b.position.x + 17, b.position.y + largo - 8);
-        g.lineStyle(3, 0xff775f).moveTo(b.position.x + 23, b.position.y + largo).lineTo(b.position.x + 29, b.position.y + largo - 8);
+      const yLanz = yPx(e.h);
+      g.lineStyle(0).beginFill(0x2b5274).drawRect(X - 90, yLanz, 84, 7).endFill();
+      g.lineStyle(2, 0x6f97b7).moveTo(X - 90, yLanz).lineTo(X - 6, yLanz);
+      p.discontinua(102, yLanz, X - 92, yLanz, C.amarillo, 0.55, 8);
+      p.texto(`h = ${f(e.h, 1)} m`, X - 96, yLanz - 6, { tam: 13, color: C.amarillo, ax: 1, ay: 1, negrita: true });
+
+      g.lineStyle(0).beginFill(0x061a2c).drawRect(0, SUELO, 800, 480 - SUELO).endFill();
+      g.lineStyle(0).beginFill(C.verdeOscuro).drawRect(0, SUELO, 800, 4).endFill();
+      g.lineStyle(1, C.rejilla, 0.14);
+      for (let x = 0; x < 800; x += 22) g.moveTo(x, SUELO + 12).lineTo(x + 10, SUELO + 30);
+
+      e.estrobo.forEach((h, i) => {
+        if (i === 0) return;
+        g.lineStyle(1.5, C.verde, 0.45).beginFill(C.verde, 0.12).drawCircle(X, yPx(h) - R, R).endFill();
+      });
+      const yb = yPx(e.y) - R;
+      const sombra = 1 - Math.min(1, e.y / H_MAX);
+      g.lineStyle(0).beginFill(0x01101d, 0.25 + 0.35 * sombra).drawEllipse(X, SUELO - 1, 10 + 10 * sombra, 3 + 2 * sombra).endFill();
+      g.lineStyle(3, C.verde, 0.25).beginFill(0x169a58).drawCircle(X, yb, R + 4).endFill();
+      g.lineStyle(2, 0xd9ffea, 0.95).beginFill(0x22c06d).drawCircle(X, yb, R).endFill();
+      g.lineStyle(0).beginFill(0xffffff, 0.45).drawCircle(X - 4, yb - 4, 4).endFill();
+      if (!ctx.terminado) p.texto(`${f(ctx.valores.masa, 1)} kg`, X + R + 8, yb, { tam: 11, color: C.tenue, ay: 0.5 });
+
+      if (e.v > 0.05 && !ctx.terminado) {
+        const largo = Math.min(120, 8 + e.v * 2.6);
+        p.flecha(X + 48, yb, X + 48, yb + largo, C.rojo, 3);
+        p.texto(`v = ${f(e.v, 1)} m/s`, X + 58, yb + largo / 2, { tam: 12, color: C.rojo, ay: 0.5, negrita: true });
+      }
+      p.texto(`t = ${f(e.tt, 2)} s`, 770, 30, { tam: 22, color: C.blanco, ax: 1, negrita: true });
+      p.texto(`destellos cada ${ESTROBO} s`, 770, 60, { tam: 11, color: C.tenue, ax: 1 });
+      if (ctx.terminado) {
+        p.texto(`¡Impacto! ${f(e.tCaida, 2)} s · ${f(e.v, 1)} m/s`, X, SUELO + 24, { tam: 13, color: C.verde, ax: 0.5, ay: 0.5, negrita: true });
       }
     }
   });

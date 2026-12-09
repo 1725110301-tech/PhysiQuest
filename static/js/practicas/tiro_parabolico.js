@@ -1,110 +1,132 @@
 (function (root) {
   'use strict';
-  const MC = root.MotorCore, G = 9.81, PPM = 3.4, SUELO = 450, X0 = 50, R = 7, PASO_S = 1 / 60;
+  const MC = root.MotorCore, G = 9.81, C = MC.COLOR, f = MC.fmt;
+  const X0 = 70, SUELO = 420, ANCHO_VISTA = 690, R = 8;
+
+  function vista(meta) {
+    const metros = Math.max(60, Math.ceil(meta * 1.45 / 10) * 10);
+    return { metros, esc: ANCHO_VISTA / metros, marca: metros > 120 ? 20 : 10 };
+  }
 
   MC.registrar('tiro_parabolico', {
     nombre: 'Tiro parabólico',
-    tMax: 30,
+    tMax: 12,
     controles: [
-      { id: 'velocidad', etiqueta: 'Velocidad inicial', unidad: 'm/s', min: 1, max: 50, paso: 1, valor: 25 },
-      { id: 'angulo', etiqueta: 'Ángulo', unidad: '°', min: 5, max: 85, paso: 1, valor: 45 },
-      { id: 'altura', etiqueta: 'Altura inicial', unidad: 'm', min: 0, max: 50, paso: 1, valor: 0 },
-      { id: 'masa', etiqueta: 'Masa', unidad: 'kg', min: 0.1, max: 100, paso: 0.1, valor: 2 }
+      { id: 'velocidad', etiqueta: 'Velocidad inicial', unidad: 'm/s', min: 5, max: 40, paso: 0.5, valor: 20 },
+      { id: 'angulo', etiqueta: 'Ángulo de lanzamiento', unidad: '°', min: 5, max: 85, paso: 1, valor: 45 },
+      { id: 'altura', etiqueta: 'Altura de la plataforma', unidad: 'm', min: 0, max: 30, paso: 0.5, valor: 0 },
+      { id: 'masa', etiqueta: 'Masa del proyectil', unidad: 'kg', min: 0.1, max: 50, paso: 0.1, valor: 2, nota: 'Sin resistencia del aire.' }
     ],
-    prediccion: { etiqueta: 'Alcance', unidad: 'm', min: Number.MIN_VALUE },
-    valorReal(ctx) { return (ctx.estado.xAterrizaje - X0) / PPM; },
-    nuevoObjetivo() { const ds = [50, 80, 110, 140, 170]; return { x: ds[Math.floor(Math.random() * ds.length)] }; },
-    retoTexto(o) { return `Reto: lanza el proyectil para que caiga en el blanco rojo, a ${o.x} m de distancia (g = 9.81 m/s²).`; },
-    puntuar(ctx, predicha, max) {
-      if (ctx.estado.xAterrizaje === null) return 0;
-      const real = this.valorReal(ctx);
-      return Math.round(max * (0.75 * MC.precision(real, ctx.objetivo.x) + 0.25 * MC.precision(predicha, real)));
-    },
-    resumenReto(ctx) {
-      const real = this.valorReal(ctx);
-      return Number.isFinite(real) ? `Blanco: ${ctx.objetivo.x} m · Caída: ${real.toFixed(1)} m · Desvío: ${Math.abs(real - ctx.objetivo.x).toFixed(1)} m.`
-        : 'El proyectil no alcanzó el suelo. Ajusta el lanzamiento y vuelve a intentarlo.';
-    },
+    prediccion: { etiqueta: 'alcance horizontal', unidad: 'm', min: 0, decimales: 1, pista: 'Separa el movimiento: x = v₀ cos θ · t, y = h + v₀ sen θ · t − ½ g t².' },
+    nuevoObjetivo(prev) { return { x: MC.elegir([30, 45, 60, 75, 90, 110, 130], prev && prev.x) }; },
+    retoTexto(o) { return `Lanza el proyectil para que caiga justo en la bandera, a <b>${o.x} m</b> de la plataforma. Combina velocidad, ángulo y altura.`; },
+    metaTexto(o) { return `caer a ${o.x} m`; },
 
     crear(ctx) {
-      const M = ctx.M, v = ctx.valores, a = v.angulo * Math.PI / 180;
-      ctx.engine.gravity.x = 0; ctx.engine.gravity.y = 1; ctx.engine.gravity.scale = G * PPM / 1e6;
-      const bola = M.Bodies.circle(X0, SUELO - R - v.altura * PPM, R, { frictionAir: 0, friction: 0, restitution: 0 });
-      M.Body.setMass(bola, v.masa);
-      M.Body.setVelocity(bola, { x: v.velocidad * Math.cos(a) * PPM * PASO_S, y: -v.velocidad * Math.sin(a) * PPM * PASO_S });
-      M.Composite.add(ctx.world, bola);
-      return { bola, rastro: [[X0, SUELO - R]], apice: 0, xAterrizaje: null, tVuelo: null };
+      const v = ctx.valores, a = v.angulo * Math.PI / 180;
+      const vx = v.velocidad * Math.cos(a), vy = v.velocidad * Math.sin(a), h0 = v.altura;
+      const tVuelo = (vy + Math.sqrt(vy * vy + 2 * G * h0)) / G;
+      return { vx, vy, h0, a, tVuelo, alcance: vx * tVuelo, hMax: h0 + vy * vy / (2 * G), tt: 0, x: 0, y: h0, rastro: [[0, h0]], vista: vista(ctx.objetivo.x) };
     },
-
+    duracion(ctx) { return ctx.estado.tVuelo; },
     paso(ctx) {
-      const e = ctx.estado, b = e.bola, p = b.positionPrev;
-      e.rastro.push([b.position.x, b.position.y]);
-      e.apice = Math.max(e.apice, (SUELO - R - b.position.y) / PPM);
-      if (b.position.y + R >= SUELO && b.position.y > p.y) {
-        const f = (SUELO - (p.y + R)) / ((b.position.y + R) - (p.y + R));
-        e.xAterrizaje = p.x + f * (b.position.x - p.x);
-        e.tVuelo = ctx.t - (1 - f) * (ctx.dt / 1000);
-        return true;
-      }
-      return false;
+      const e = ctx.estado;
+      e.tt = Math.min(ctx.t, e.tVuelo);
+      e.x = e.vx * e.tt;
+      e.y = Math.max(0, e.h0 + e.vy * e.tt - 0.5 * G * e.tt * e.tt);
+      e.rastro.push([e.x, e.y]);
+      return ctx.t >= e.tVuelo;
     },
-
     telemetria(ctx) {
-      const b = ctx.estado.bola;
-      return [['Tiempo', ctx.t.toFixed(2) + ' s'], ['Alcance', Math.max(0, (b.position.x - X0) / PPM).toFixed(1) + ' m'],
-              ['Altura', Math.max(0, (SUELO - R - b.position.y) / PPM).toFixed(1) + ' m']];
+      const e = ctx.estado, vy = e.vy - G * e.tt;
+      return [['Tiempo', f(e.tt, 2) + ' s'], ['Distancia', f(e.x, 1) + ' m'], ['Altura', f(e.y, 1) + ' m'], ['Rapidez', f(Math.hypot(e.vx, vy), 1) + ' m/s']];
     },
-
+    evaluar(ctx) {
+      const e = ctx.estado;
+      return { nombre: 'Punto de caída', logrado: e.alcance, meta: ctx.objetivo.x, unidad: 'm', decimales: 1, real: e.alcance };
+    },
     resultado(ctx) {
-      const e = ctx.estado, d = (e.xAterrizaje - X0) / PPM;
-      const a = ctx.valores.angulo * Math.PI / 180, vy = ctx.valores.velocidad * Math.sin(a);
-      const vueloTeorico = (vy + Math.sqrt(vy * vy + 2 * G * ctx.valores.altura)) / G;
-      const teorico = ctx.valores.velocidad * Math.cos(a) * vueloTeorico;
-      return { xp: 0,
-        mensaje: `Alcance: ${d.toFixed(1)} m (teórico ${teorico.toFixed(1)} m). Altura máxima: ${e.apice.toFixed(1)} m. Tiempo de vuelo: ${e.tVuelo.toFixed(2)} s.`,
-        telemetria: { velocidad_ms: ctx.valores.velocidad, angulo_grados: ctx.valores.angulo, masa_kg: ctx.valores.masa,
-                      alcance_m: +d.toFixed(2), altura_max_m: +e.apice.toFixed(2), tiempo_vuelo_s: +e.tVuelo.toFixed(3) } };
+      const e = ctx.estado, desvio = e.alcance - ctx.objetivo.x;
+      return {
+        mensaje: `El proyectil voló ${f(e.tVuelo, 2)} s y cayó a ${f(e.alcance, 1)} m, ${desvio >= 0 ? 'pasándose' : 'quedándose corto'} ${f(Math.abs(desvio), 1)} m de la bandera. La velocidad horizontal se mantuvo en ${f(e.vx, 2)} m/s todo el vuelo.`,
+        tabla: [['Altura máxima', f(e.hMax, 2) + ' m'], ['Tiempo de vuelo', f(e.tVuelo, 2) + ' s'], ['v₀ horizontal', f(e.vx, 2) + ' m/s'], ['v₀ vertical', f(e.vy, 2) + ' m/s']],
+        telemetria: { velocidad_ms: ctx.valores.velocidad, angulo_grados: ctx.valores.angulo, altura_inicial_m: e.h0, masa_kg: ctx.valores.masa,
+                      alcance_m: +e.alcance.toFixed(2), altura_max_m: +e.hMax.toFixed(2), tiempo_vuelo_s: +e.tVuelo.toFixed(3) }
+      };
     },
 
-    dibujar(g, ctx) {
-      const e = ctx.estado, b = e.bola, o = ctx.objetivo;
-      const a = ctx.valores.angulo * Math.PI / 180, v = ctx.valores.velocidad;
-      g.beginFill(0x061c32, 0.24).drawRect(0, 0, 800, SUELO).endFill();
-      g.lineStyle(1, 0x91b4cc, 0.09);
-      for (let y = 80; y < SUELO; y += 40) g.moveTo(28, y).lineTo(780, y);
-      for (let m = 0; m <= 210; m += 20) { const x = X0 + m * PPM; g.moveTo(x, SUELO).lineTo(x, 55); }
-      g.lineStyle(2, 0x8aaac1, 0.62).moveTo(X0, SUELO).lineTo(X0, 55);
-      // Zona de impacto objetivo: ±3 m, igual que la tolerancia del blanco.
-      const centro = X0 + o.x * PPM, zona = 3 * PPM;
-      g.beginFill(0x20ba68, 0.14).drawRect(centro - zona, SUELO - 12, zona * 2, 12).endFill();
-      g.lineStyle(2, 0xff725f, 0.92).moveTo(centro, SUELO - 5).lineTo(centro, SUELO - 45);
-      g.lineStyle(2, 0xff725f, 0.92).drawCircle(centro, SUELO - 48, 8);
-      g.lineStyle(2, 0xff725f, 0.65).drawCircle(centro, SUELO - 48, 13);
-      g.lineStyle(0).beginFill(0xff725f).drawCircle(centro, SUELO - 48, 3).endFill();
-      // Predicción balística de referencia antes del lanzamiento.
+    dibujar(p, ctx) {
+      const g = p.g, e = ctx.estado, vi = e.vista, esc = vi.esc;
+      const px = m => X0 + m * esc, py = m => SUELO - m * esc;
+      p.fondo(40);
+      g.lineStyle(0).beginFill(0x061a2c).drawRect(0, SUELO, 800, 480 - SUELO).endFill();
+      g.lineStyle(0).beginFill(C.verdeOscuro).drawRect(0, SUELO, 800, 4).endFill();
+      for (let m = 0; m <= vi.metros; m += vi.marca / 2) {
+        const mayor = m % vi.marca === 0;
+        g.lineStyle(mayor ? 2 : 1, C.rejilla, mayor ? 0.55 : 0.3).moveTo(px(m), SUELO + 4).lineTo(px(m), SUELO + (mayor ? 14 : 9));
+        if (mayor) p.texto(`${m}`, px(m), SUELO + 18, { tam: 11, color: C.tenue, ax: 0.5 });
+      }
+      p.texto('m', 780, SUELO + 18, { tam: 11, color: C.tenue, ax: 1 });
+
+      const meta = ctx.objetivo.x, bx = px(meta), zona = Math.max(3, meta * MC.TOL.reto[0] * esc);
+      g.lineStyle(0).beginFill(C.verde, 0.22).drawRect(bx - zona, SUELO - 5, zona * 2, 5).endFill();
+      g.lineStyle(3, 0xd7e6f0).moveTo(bx, SUELO).lineTo(bx, SUELO - 62);
+      g.lineStyle(0).beginFill(C.rojo).drawPolygon([bx, SUELO - 62, bx + 30, SUELO - 53, bx, SUELO - 44]).endFill();
+      p.texto(`${meta} m`, bx, SUELO - 70, { tam: 12, color: C.rojo, ax: 0.5, ay: 1, negrita: true });
+
+      const yPlat = py(e.h0);
+      if (e.h0 > 0) {
+        g.lineStyle(0).beginFill(0x2b5274).drawRect(X0 - 26, yPlat, 30, SUELO - yPlat).endFill();
+        g.lineStyle(2, 0x6f97b7).drawRect(X0 - 26, yPlat, 30, SUELO - yPlat);
+        p.texto(`${f(e.h0, 1)} m`, X0 - 30, (yPlat + SUELO) / 2, { tam: 11, color: C.tenue, ax: 1, ay: 0.5 });
+      }
+
       if (ctx.pasos === 0) {
-        const vy = v * Math.sin(a), tVuelo = (vy + Math.sqrt(vy * vy + 2 * G * ctx.valores.altura)) / G;
-        g.lineStyle(2, 0x47dc91, 0.5);
-        for (let i = 0; i < 44; i++) {
-          const t1 = tVuelo * i / 44, t2 = tVuelo * (i + 1) / 44;
-          const x1 = X0 + v * Math.cos(a) * t1 * PPM, x2 = X0 + v * Math.cos(a) * t2 * PPM;
-          const h1 = ctx.valores.altura + vy * t1 - 0.5 * G * t1 * t1;
-          const h2 = ctx.valores.altura + vy * t2 - 0.5 * G * t2 * t2;
-          const y1 = SUELO - R - h1 * PPM, y2 = SUELO - R - h2 * PPM;
-          if (x1 < 795 && x2 < 795) g.moveTo(x1, y1).lineTo(x2, y2);
+        const largo = 34 + ctx.valores.velocidad * 1.6;
+        p.flecha(X0, yPlat - R, X0 + Math.cos(e.a) * largo, yPlat - R - Math.sin(e.a) * largo, C.amarillo, 3);
+        g.lineStyle(2, C.amarillo, 0.6);
+        for (let i = 0; i <= 16; i++) {
+          const an = e.a * i / 16, x = X0 + Math.cos(an) * 30, y = yPlat - R - Math.sin(an) * 30;
+          if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+        }
+        p.texto(`θ = ${ctx.valores.angulo}°`, X0 + 36, yPlat - R - 6, { tam: 12, color: C.amarillo, ay: 1 });
+        p.texto(`v₀ = ${f(ctx.valores.velocidad, 1)} m/s`, X0 + Math.cos(e.a) * largo + 8, yPlat - R - Math.sin(e.a) * largo, { tam: 12, color: C.amarillo, ay: 0.5, negrita: true });
+      }
+
+      g.lineStyle(2.5, C.amarillo, 0.9);
+      e.rastro.forEach((q, i) => {
+        const x = Math.min(px(q[0]), 795), y = Math.max(py(q[1]) - R, 6);
+        if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+      });
+
+      const bx2 = px(e.x), by2 = py(e.y) - R, fuera = bx2 > 792 || by2 < 4;
+      if (!fuera) {
+        g.lineStyle(0).beginFill(0x01101d, 0.4).drawEllipse(bx2, SUELO - 1, 9, 3).endFill();
+        g.lineStyle(2, 0xe1ffed).beginFill(0x22c06d).drawCircle(bx2, by2, R).endFill();
+        if (ctx.pasos > 0 && !ctx.terminado) {
+          const k = 2.2, vy = e.vy - G * e.tt;
+          p.flecha(bx2, by2, bx2 + e.vx * k, by2, C.verde, 2.5);
+          p.flecha(bx2, by2, bx2, by2 - vy * k, C.azul, 2.5);
+          p.texto('vx', bx2 + e.vx * k + 4, by2, { tam: 11, color: C.verde, ay: 0.5 });
+          p.texto('vy', bx2 + 5, by2 - vy * k, { tam: 11, color: C.azul, ay: vy > 0 ? 1 : 0 });
+        }
+      } else {
+        const x = Math.min(bx2, 785), y = Math.max(by2, 20);
+        p.flecha(x - 30, y, x, y, C.rojo, 3);
+        p.texto('fuera de vista', x - 34, y, { tam: 11, color: C.rojo, ax: 1, ay: 0.5 });
+      }
+
+      if (ctx.terminado) {
+        const xa = Math.min(px(e.alcance), 790);
+        g.lineStyle(2, C.blanco, 0.9).moveTo(xa, SUELO - 14).lineTo(xa, SUELO + 2);
+        p.texto(`cayó en ${f(e.alcance, 1)} m`, xa, SUELO - 30, { tam: 13, color: C.blanco, ax: xa > 650 ? 1 : 0.5, ay: 1, negrita: true });
+        const xm = px(e.vx * (e.vy / G)), ym = py(e.hMax) - R;
+        if (e.vy > 0 && ym > 10 && xm < 780) {
+          p.discontinua(xm, ym, xm, SUELO, C.azul, 0.5, 8);
+          p.texto(`h máx ${f(e.hMax, 1)} m`, xm + 6, ym - 4, { tam: 11, color: C.azul, ay: 1 });
         }
       }
-      // Vista previa de la dirección inicial y arco realmente recorrido.
-      if (ctx.pasos === 0) g.lineStyle(3, 0xffd54a, 0.9).moveTo(X0, SUELO - R).lineTo(X0 + Math.cos(a) * 52, SUELO - R - Math.sin(a) * 52);
-      g.lineStyle(2, 0xffd54a, 0.88);
-      e.rastro.forEach((p, i) => { if (i === 0) g.moveTo(p[0], p[1]); else g.lineTo(p[0], p[1]); });
-      g.beginFill(0x061b2b, 0.4).drawEllipse(b.position.x + 2, SUELO - 2, 12, 3).endFill();
-      g.lineStyle(3, 0x71e8a3, 0.18).beginFill(0x19a75c).drawCircle(b.position.x, b.position.y, R + 5).endFill();
-      g.lineStyle(2, 0xe1ffed, 0.95).beginFill(0x20bd69).drawCircle(b.position.x, b.position.y, R).endFill();
-      g.beginFill(0x071b2d).drawRect(0, SUELO, 800, 30).endFill();
-      g.beginFill(0x0a9b51).drawRect(0, SUELO, 800, 5).endFill();
-      const vx = (b.position.x - b.positionPrev.x) * 5, vy = (b.position.y - b.positionPrev.y) * 5;      // vector velocidad
-      if (ctx.pasos > 0) g.lineStyle(2.5, 0xff5252).moveTo(b.position.x, b.position.y).lineTo(b.position.x + vx, b.position.y + vy);
+      p.texto(`t = ${f(e.tt, 2)} s`, 770, 24, { tam: 20, color: C.blanco, ax: 1, negrita: true });
     }
   });
 })(typeof window !== 'undefined' ? window : globalThis);

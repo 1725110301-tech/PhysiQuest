@@ -1,71 +1,104 @@
 (function (root) {
   'use strict';
-  const MC = root.MotorCore, G = 9.81, PIVOT = { x: 400, y: 83 }, ESCALA = 75;
+  const MC = root.MotorCore, G = 9.81, C = MC.COLOR, f = MC.fmt;
+  const PIV = { x: 400, y: 48 }, SUB = 12;
+  const escala = L => Math.min(250, 360 / L);
+
+  function derivada(L, th, w) { return [w, -(G / L) * Math.sin(th)]; }
+  function rk4(L, th, w, h) {
+    const k1 = derivada(L, th, w);
+    const k2 = derivada(L, th + k1[0] * h / 2, w + k1[1] * h / 2);
+    const k3 = derivada(L, th + k2[0] * h / 2, w + k2[1] * h / 2);
+    const k4 = derivada(L, th + k3[0] * h, w + k3[1] * h);
+    return [th + h / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]), w + h / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1])];
+  }
 
   MC.registrar('pendulo_simple', {
+    nombre: 'Péndulo simple',
     tMax: 20,
     controles: [
-      { id: 'longitud', etiqueta: 'Longitud de la cuerda', unidad: 'm', min: 0.5, max: 4, paso: 0.1, valor: 1.6 },
-      { id: 'angulo', etiqueta: 'Ángulo inicial', unidad: '°', min: 5, max: 60, paso: 1, valor: 25 },
+      { id: 'longitud', etiqueta: 'Longitud de la cuerda', unidad: 'm', min: 0.3, max: 3, paso: 0.05, valor: 1.2 },
+      { id: 'angulo', etiqueta: 'Ángulo inicial', unidad: '°', min: 5, max: 60, paso: 1, valor: 15 },
       { id: 'masa', etiqueta: 'Masa de la esfera', unidad: 'kg', min: 0.1, max: 10, paso: 0.1, valor: 1 }
     ],
-    prediccion: { etiqueta: 'Periodo de oscilación', unidad: 's', min: Number.MIN_VALUE },
-    nuevoObjetivo() { return { periodo: [1.5, 2, 2.5, 3, 3.5, 4][Math.floor(Math.random() * 6)] }; },
-    retoTexto(o) { return `Reto: modifica la longitud para lograr un periodo cercano a ${o.periodo.toFixed(1)} s. Observa qué ocurre al cambiar la masa.`; },
-    teoria(ctx) {
-      const theta = ctx.valores.angulo * Math.PI / 180;
-      const factor = 1 + theta ** 2 / 16 + 11 * theta ** 4 / 3072;
-      return 2 * Math.PI * Math.sqrt(ctx.valores.longitud / G) * factor;
+    prediccion: { etiqueta: 'periodo de oscilación', unidad: 's', min: 0, decimales: 2, pista: 'Para ángulos pequeños T ≈ 2π √(L / g). Con ángulos grandes el periodo real es un poco mayor.' },
+    nuevoObjetivo(prev) { return { T: MC.elegir([1.2, 1.6, 2, 2.4, 2.8, 3.2], prev && prev.T) }; },
+    retoTexto(o) { return `Ajusta el péndulo para que tarde <b>${f(o.T, 1)} s</b> en ir y volver. El simulador mide el periodo con un cronómetro en cada cruce por el centro.`; },
+    metaTexto(o) { return `periodo de ${f(o.T, 1)} s`; },
+
+    crear(ctx) {
+      const v = ctx.valores, th0 = v.angulo * Math.PI / 180;
+      return { L: v.longitud, th0, th: th0, w: 0, tt: 0, cruces: [], T: null, T0: 2 * Math.PI * Math.sqrt(v.longitud / G), rastro: [] };
     },
-    valorReal(ctx) { return this.teoria(ctx); },
-    puntuar(ctx, predicha, max) { const t = this.teoria(ctx); return Math.round(max * (0.7 * MC.precision(t, ctx.objetivo.periodo) + 0.3 * MC.precision(predicha, t))); },
-    resumenReto(ctx) { return `Meta: ${ctx.objetivo.periodo.toFixed(1)} s · Periodo calculado: ${this.teoria(ctx).toFixed(2)} s.`; },
-    crear(ctx) { return { theta: ctx.valores.angulo * Math.PI / 180, omega: 0, historial: [], cruces: 0 }; },
+    duracion(ctx) { return ctx.estado.T0 * 2.3; },
     paso(ctx) {
-      const e = ctx.estado, previo = e.theta;
-      e.omega += -(G / ctx.valores.longitud) * Math.sin(e.theta) * ctx.dt / 1000;
-      e.theta += e.omega * ctx.dt / 1000;
-      e.historial.push(e.theta);
-      if (previo > 0 && e.theta <= 0) e.cruces++;
-      return ctx.t >= Math.min(ctx.max || 20, this.teoria(ctx) * 2.2);
+      const e = ctx.estado, h = ctx.dt / 1000 / SUB;
+      for (let i = 0; i < SUB; i++) {
+        const prev = e.th, tPrev = e.tt;
+        [e.th, e.w] = rk4(e.L, e.th, e.w, h);
+        e.tt += h;
+        if (prev > 0 && e.th <= 0) e.cruces.push(tPrev + h * prev / (prev - e.th));
+      }
+      const x = PIV.x + Math.sin(e.th) * e.L * escala(e.L), y = PIV.y + Math.cos(e.th) * e.L * escala(e.L);
+      e.rastro.push([x, y]); if (e.rastro.length > 40) e.rastro.shift();
+      if (e.cruces.length >= 3) { e.T = (e.cruces[2] - e.cruces[0]) / 2; return true; }
+      return false;
     },
     telemetria(ctx) {
       const e = ctx.estado;
-      return [['Tiempo', ctx.t.toFixed(2) + ' s'], ['Ángulo', (e.theta * 180 / Math.PI).toFixed(1) + '°'], ['Velocidad angular', e.omega.toFixed(2) + ' rad/s']];
+      return [['Tiempo', f(e.tt, 2) + ' s'], ['Ángulo', f(e.th * 180 / Math.PI, 1) + '°'], ['Velocidad', f(Math.abs(e.w) * e.L, 2) + ' m/s']];
+    },
+    evaluar(ctx) {
+      const T = ctx.estado.T;
+      return { nombre: 'Periodo medido', logrado: T, meta: ctx.objetivo.T, unidad: 's', decimales: 2, real: T };
     },
     resultado(ctx) {
-      const T = this.teoria(ctx), vMax = Math.sqrt(2 * G * ctx.valores.longitud * (1 - Math.cos(ctx.valores.angulo * Math.PI / 180)));
-      return { mensaje: `Periodo aproximado: ${T.toFixed(2)} s. La longitud aumenta el periodo; para oscilaciones pequeñas, la masa no lo modifica. Velocidad máxima estimada: ${vMax.toFixed(2)} m/s.`,
-        telemetria: { longitud_m: ctx.valores.longitud, angulo_inicial_grados: ctx.valores.angulo, masa_kg: ctx.valores.masa, periodo_s: +T.toFixed(3), velocidad_maxima_ms: +vMax.toFixed(2) } };
+      const e = ctx.estado, v = ctx.valores, dif = (e.T / e.T0 - 1) * 100;
+      const vMax = Math.sqrt(2 * G * e.L * (1 - Math.cos(e.th0)));
+      return {
+        mensaje: `El cronómetro midió T = ${f(e.T, 3)} s. La fórmula de ángulo pequeño da ${f(e.T0, 3)} s: con ${v.angulo}° la diferencia es de ${f(dif, 1)} %. La masa de ${f(v.masa, 1)} kg no cambió el periodo.`,
+        tabla: [['Periodo medido', f(e.T, 3) + ' s'], ['2π√(L/g)', f(e.T0, 3) + ' s'], ['Velocidad máxima', f(vMax, 2) + ' m/s'], ['Diferencia con la fórmula', f(dif, 2) + ' %']],
+        telemetria: { longitud_m: e.L, angulo_inicial_grados: v.angulo, masa_kg: v.masa, periodo_s: +e.T.toFixed(4), periodo_formula_s: +e.T0.toFixed(4) }
+      };
     },
-    dibujar(g, ctx) {
-      const v = ctx.valores, e = ctx.estado, largo = v.longitud * ESCALA, x = PIVOT.x + Math.sin(e.theta) * largo, y = PIVOT.y + Math.cos(e.theta) * largo;
-      g.beginFill(0x071b30).drawRect(0, 0, 800, 480).endFill();
-      g.lineStyle(1, 0x7ba0bc, 0.09);
-      for (let xx = 40; xx < 800; xx += 40) g.moveTo(xx, 35).lineTo(xx, 460);
-      for (let yy = 40; yy < 480; yy += 40) g.moveTo(25, yy).lineTo(775, yy);
-      g.lineStyle(7, 0x385d79, 0.9).moveTo(270, 74).lineTo(530, 74);
-      g.lineStyle(0).beginFill(0x8ca8bc).drawCircle(PIVOT.x, PIVOT.y, 10).endFill();
-      g.lineStyle(2, 0x43d591, 0.25);
-      const rArco = Math.min(250, largo);
-      for (let i = 0; i <= 48; i++) {
-        const a = -Math.PI / 3 + i * (Math.PI * 2 / 3) / 48;
-        const ax = PIVOT.x + Math.sin(a) * rArco, ay = PIVOT.y + Math.cos(a) * rArco;
-        if (i === 0) g.moveTo(ax, ay); else g.lineTo(ax, ay);
+
+    dibujar(p, ctx) {
+      const g = p.g, e = ctx.estado, v = ctx.valores, largo = e.L * escala(e.L);
+      p.fondo(40);
+      g.lineStyle(0).beginFill(0x2b5274).drawRect(PIV.x - 130, PIV.y - 20, 260, 12).endFill();
+      g.lineStyle(1.5, C.rejilla, 0.4);
+      for (let x = PIV.x - 126; x < PIV.x + 130; x += 12) g.moveTo(x, PIV.y - 20).lineTo(x + 8, PIV.y - 30);
+      p.discontinua(PIV.x, PIV.y, PIV.x, PIV.y + largo + 30, C.tenue, 0.4, 7);
+
+      g.lineStyle(2, C.amarillo, 0.25);
+      for (let i = 0; i <= 40; i++) {
+        const a = -e.th0 + 2 * e.th0 * i / 40, x = PIV.x + Math.sin(a) * largo, y = PIV.y + Math.cos(a) * largo;
+        if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
       }
-      const x0 = PIVOT.x + Math.sin(v.angulo * Math.PI / 180) * largo, y0 = PIVOT.y + Math.cos(v.angulo * Math.PI / 180) * largo;
-      g.lineStyle(2, 0xffbd52, 0.35).moveTo(PIVOT.x, PIVOT.y).lineTo(x0, y0);
-      g.lineStyle(5, 0xc0d3df, 0.95).moveTo(PIVOT.x, PIVOT.y).lineTo(x, y);
-      g.lineStyle(0).beginFill(0x0d2338, 0.7).drawEllipse(x + 2, y + 20, 30, 8).endFill();
-      g.lineStyle(4, 0x65e3a0, 0.2).beginFill(0x1bb86d).drawCircle(x, y, 31).endFill();
-      g.lineStyle(3, 0xd9ffeb, 0.96).beginFill(0x25c77a).drawCircle(x, y, 24).endFill();
-      g.lineStyle(2, 0xeffff5, 0.5).drawCircle(x - 7, y - 8, 7);
-      const theta = v.angulo * Math.PI / 180;
-      g.lineStyle(2, 0xffbd52, 0.85);
-      for (let i = 0; i < 20; i++) {
-        const a1 = 0, a2 = theta * i / 20, r = 62;
-        g.moveTo(PIVOT.x + Math.sin(a1) * r, PIVOT.y + Math.cos(a1) * r).lineTo(PIVOT.x + Math.sin(a2) * r, PIVOT.y + Math.cos(a2) * r);
+      const r = Math.min(70, largo * 0.45);
+      g.lineStyle(2, C.amarillo, 0.85);
+      for (let i = 0; i <= 16; i++) {
+        const a = e.th0 * i / 16, x = PIV.x + Math.sin(a) * r, y = PIV.y + Math.cos(a) * r;
+        if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
       }
+      p.texto(`${v.angulo}°`, PIV.x + Math.sin(e.th0 / 2) * (r + 8) + 2, PIV.y + Math.cos(e.th0 / 2) * (r + 8), { tam: 12, color: C.amarillo, ay: 0.5, negrita: true });
+
+      e.rastro.forEach((q, i) => {
+        g.lineStyle(0).beginFill(C.verde, 0.04 + 0.4 * i / e.rastro.length).drawCircle(q[0], q[1], 4).endFill();
+      });
+      const x = PIV.x + Math.sin(e.th) * largo, y = PIV.y + Math.cos(e.th) * largo;
+      g.lineStyle(2.5, 0xc0d3df).moveTo(PIV.x, PIV.y).lineTo(x, y);
+      g.lineStyle(0).beginFill(0x8ca8bc).drawCircle(PIV.x, PIV.y, 6).endFill();
+      const rb = 11 + Math.cbrt(v.masa) * 5;
+      g.lineStyle(3, C.verde, 0.25).beginFill(0x169a58).drawCircle(x, y, rb + 4).endFill();
+      g.lineStyle(2, 0xd9ffea).beginFill(0x22c06d).drawCircle(x, y, rb).endFill();
+      g.lineStyle(0).beginFill(0xffffff, 0.4).drawCircle(x - rb / 3, y - rb / 3, rb / 3).endFill();
+      p.texto(`L = ${f(e.L, 2)} m`, PIV.x - 10, PIV.y + largo / 2, { tam: 12, color: C.blanco, ax: 1, ay: 0.5, negrita: true });
+
+      p.texto(`t = ${f(e.tt, 2)} s`, 770, 24, { tam: 20, color: C.blanco, ax: 1, negrita: true });
+      p.texto(`cruces por el centro: ${e.cruces.length}`, 30, 430, { tam: 12, color: C.tenue });
+      if (e.T) p.texto(`T medido = ${f(e.T, 3)} s`, 770, 430, { tam: 16, color: C.verde, ax: 1, negrita: true });
+      else if (e.cruces.length) p.texto('midiendo…', 770, 430, { tam: 13, color: C.tenue, ax: 1 });
     }
   });
 })(typeof window !== 'undefined' ? window : globalThis);
