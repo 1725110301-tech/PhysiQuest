@@ -22,6 +22,31 @@ $var extra_head: <link rel="stylesheet" href="/static/css/admin.css">
     <label for="fecha_limite">Fecha y hora de cierre</label>
     <input id="fecha_limite" name="fecha_limite" type="datetime-local" required>
     <small class="nota">La hora se interpreta en la zona horaria configurada para el laboratorio.</small>
+        <script>
+    (function () {
+      var campo = document.getElementById('fecha_limite');
+      if (!campo) return;
+      var aviso = 'Elige una fecha y hora futuras.';
+      function dos(n) { return String(n).padStart(2, '0'); }
+      function fijarMinimo() {
+        var d = new Date();
+        d.setSeconds(0, 0);
+        d.setMinutes(d.getMinutes() + 1);
+        campo.min = d.getFullYear() + '-' + dos(d.getMonth() + 1) + '-' + dos(d.getDate()) + 'T' + dos(d.getHours()) + ':' + dos(d.getMinutes());
+      }
+      function revisar() {
+        campo.setCustomValidity(campo.value && campo.value < campo.min ? aviso : '');
+      }
+      fijarMinimo();
+      campo.addEventListener('focus', fijarMinimo);
+      campo.addEventListener('input', revisar);
+      campo.form.addEventListener('submit', function (e) {
+        fijarMinimo();
+        revisar();
+        if (!campo.checkValidity()) { e.preventDefault(); campo.reportValidity(); }
+      });
+    })();
+    </script>
     <button class="admin-button admin-button-primary admin-submit" type="submit">Programar asignación <span>→</span></button>
     </form>
   <div class="admin-form-help"><span>✦</span><p>Se crea como pendiente. Actívala desde el grupo cuando quieras que los alumnos puedan iniciar la práctica.</p></div>
