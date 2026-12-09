@@ -45,9 +45,11 @@ class Foto:
         seguridad.exigir_csrf(ctx.session, d.csrf)
         archivo = d.foto
         nombre = getattr(archivo, "filename", "")
-        contenido = getattr(archivo, "value", b"")
+        contenido = getattr(archivo, "raw", None)
+        if contenido is None:
+            contenido = getattr(archivo, "value", b"")
         if isinstance(contenido, str):
-            contenido = contenido.encode("latin-1", errors="ignore")
+            contenido = contenido.encode("latin-1", errors="ignore")        
         if not nombre or not contenido:
             ctx.avisar("Selecciona una foto antes de guardar", "error")
             raise web.seeother("/perfil")
