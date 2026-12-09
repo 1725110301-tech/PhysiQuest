@@ -1,0 +1,17 @@
+$def with (u)
+$var titulo: Eliminar usuario
+$var extra_head: <link rel="stylesheet" href="/static/css/admin.css">
+<section class="admin-confirm-layout">
+  <div class="admin-confirm-card">
+    <a class="admin-back-link" href="/usuarios">← Volver a usuarios</a>
+    <div class="admin-danger-icon">!</div><span class="admin-kicker">ACCIÓN IRREVERSIBLE</span>
+    <h1>Eliminar a “$u['nombre']”</h1>
+    <p>Se borrará la cuenta <b>$u['correo']</b> ($u['rol']) junto con su foto, sus inscripciones a grupos y sus intentos. Ya no podrá iniciar sesión. Si solo quieres quitarle el acceso, mejor desactívala.</p>
+    <div class="admin-delete-summary"><span>Se eliminará</span><strong>La cuenta y todo su historial</strong></div>
+    <form method="post" action="/usuarios/borrar/$firmar('usuario', u['id_usuario'])" class="admin-confirm-actions">
+      $:campo_csrf()
+      <button class="admin-button admin-button-danger" type="submit">Sí, eliminar usuario</button>
+      <a class="admin-button admin-button-light" href="/usuarios">Cancelar</a>
+    </form>
+  </div>
+</section>

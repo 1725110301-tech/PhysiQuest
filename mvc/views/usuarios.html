@@ -34,6 +34,7 @@ $ activos = len([usuario for usuario in usuarios if usuario['activo']])
           <td class="admin-action-column">
           $if usuario['id_usuario'] != id_actual:
             <form method="post" action="/usuarios" class="admin-inline-form"><input type="hidden" name="usuario" value="$(firmar('usuario', usuario['id_usuario']))">$:campo_csrf()<button class="admin-button admin-button-small $('admin-button-pause' if usuario['activo'] else 'admin-button-resume')" type="submit">$('Desactivar' if usuario['activo'] else 'Activar')</button></form>
+            <a class="admin-button admin-button-small admin-button-danger" href="/usuarios/borrar/$firmar('usuario', usuario['id_usuario'])">Eliminar</a>
           $else:
             <span class="admin-current-account">Tu cuenta</span>
           </td>

@@ -41,6 +41,8 @@ urls = (
     "/api/intentos", C + "api_intentos.ApiIntentos",
     "/leaderboard/(.+)", C + "leaderboard.Leaderboard",
     "/historial", C + "historial.Historial",
+    "/usuarios", C + "usuarios.Usuarios",
+    "/usuarios/borrar/(.+)", C + "borrar_usuario.BorrarUsuario",
 )
 
 app = web.application(urls, globals())

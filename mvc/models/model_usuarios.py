@@ -228,3 +228,31 @@ def cambiar_password(auth_id: str, nueva: str) -> bool:
     except Exception:
         logger.exception("E-RECUPERAR-02 No se pudo actualizar la contraseña")
         return False
+
+
+
+def borrar(id_usuario: int) -> str:
+    """Elimina la cuenta, su foto y su acceso en Auth. Devuelve 'ok' | 'tiene_grupos' | 'no_existe' | 'error'."""
+    db = get_db()
+    usuario = por_id(id_usuario)
+    if not usuario:
+        return "no_existe"
+    try:
+        if db.table("grupos").select("id_grupo").eq("id_docente", id_usuario).limit(1).execute().data:
+            return "tiene_grupos"
+        db.table("usuarios").delete().eq("id_usuario", id_usuario).execute()
+    except Exception:
+        logger.exception("E-USUARIO-03 No se pudo eliminar el usuario %s", id_usuario)
+        return "error"
+    if usuario.get("foto_path"):
+        try:
+            db.storage.from_("profile-photos").remove([usuario["foto_path"]])
+        except Exception:
+            logger.warning("No se pudo retirar la foto del usuario eliminado %s", id_usuario)
+    if usuario.get("auth_id"):
+        try:
+            db.auth.admin.delete_user(usuario["auth_id"])
+        except Exception:
+            logger.exception("No se pudo eliminar la cuenta de Auth %s", usuario["auth_id"])
+    logger.info("Usuario %s eliminado por administración", id_usuario)
+    return "ok"
